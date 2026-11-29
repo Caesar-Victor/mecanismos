@@ -1,0 +1,711 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage[a4paper,left=3cm,right=2cm,top=3cm,bottom=2cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\linhafina}{\midrule[0.2pt]}
+\setlength{\parindent}{1.25cm}
+
+\title{\textbf{Síntese de um Mecanismo de Cadeia Cinemática Fechada\\para uma Fresadora de Bancada com Três Translações}}
+\author{Victor Nascimento Pereira \\[2pt] \small PMR 5245 -- Metodologia para a Síntese de Mecanismos, Máquinas e Robôs}
+\date{Dezembro de 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este trabalho apresenta a síntese de uma fresadora de bancada baseada em um mecanismo de cadeia cinemática fechada, com três translações independentes no espaço tridimensional. O objetivo central é aplicar de forma sistemática a metodologia de síntese de mecanismos, de modo que cada decisão de projeto seja justificada por critérios explícitos e verificáveis e que o procedimento possa ser reaproveitado em projetos futuros. A metodologia compreende a síntese do tipo, a síntese paramétrica com modelos cinemáticos e dinâmicos, o levantamento do espaço de trabalho, o mapeamento de índices de desempenho ao longo desse espaço e a elaboração de um modelo CAD tridimensional com animações. A síntese do tipo parte do movimento exigido da plataforma e, com base na mobilidade e na conectividade das cadeias ativas, determina a estrutura do mecanismo. O texto detalha cada fase e as especificações técnicas adotadas, tomadas por analogia com máquinas de bancada disponíveis no mercado.
+\end{abstract}
+
+\noindent\textbf{Palavras-chave:} síntese de mecanismos, cadeia cinemática fechada, mobilidade, conectividade, fresadora.
+
+\newpage
+\tableofcontents
+\newpage
+
+%------------------------------------------------------------
+\section{Introdução}
+%------------------------------------------------------------
+
+O projeto de um mecanismo pode ser abordado como um problema de síntese, em que se parte da função desejada para chegar à estrutura mecânica, em contraste com o problema de análise, em que a estrutura já é conhecida e se determina o movimento resultante. A síntese divide-se em síntese do tipo, que define a topologia do mecanismo, e síntese paramétrica ou dimensional, que define suas dimensões.
+
+O tema escolhido é uma máquina de usinagem do tipo fresadora, de porte compatível com uma máquina de bancada, cuja estrutura mecânica é de cadeia cinemática fechada. A intenção principal do trabalho é metodológica: conduzir cada fase da síntese com critérios claros, de forma que o raciocínio seja transferível a outros mecanismos, máquinas e robôs.
+
+\subsection{Objetivos}
+
+\begin{itemize}[nosep]
+  \item Sintetizar o tipo de um mecanismo de cadeia fechada com três translações para uma fresadora de bancada.
+  \item Elaborar modelos cinemáticos e dinâmicos para a síntese paramétrica.
+  \item Determinar o espaço de trabalho e mapear índices de desempenho ao longo dele.
+  \item Construir um modelo CAD tridimensional com animações.
+\end{itemize}
+
+\subsection{Requisitos qualitativos}
+
+\begin{itemize}[nosep]
+  \item operar no espaço tridimensional;
+  \item ter mobilidade igual ou maior que 3;
+  \item possuir estrutura mecânica de cadeia cinemática fechada.
+\end{itemize}
+
+\subsection{Escopo adotado}
+
+Para manter o foco na metodologia, adotou-se uma máquina análoga a uma fresa de bancada, e não a um centro de usinagem CNC completo. As decisões de escopo são:
+
+\begin{itemize}[nosep]
+  \item o mecanismo possui apenas três graus de liberdade de translação ($M = 3$), nas direções $X$, $Y$ e $Z$;
+  \item a rotação do fuso é completa e independente, e portanto não conta como grau de liberdade do mecanismo; adota-se como premissa que o motor principal fica fixo na base e transmite a rotação à plataforma por um eixo telescópico com juntas universais, de modo que a parte móvel não carrega o motor (a discussão da transmissão está na Seção~\ref{sec:sintese});
+  \item a usinagem é realizada apenas de cima para baixo;
+  \item a máquina não é um torno nem possui eixos de inclinação ou de indexação.
+\end{itemize}
+
+\subsection{Especificações técnicas}
+
+As especificações foram definidas por analogia com máquinas de bancada comumente encontradas no mercado. Os valores da Tabela~\ref{tab:espec} são ordens de grandeza típicas.
+
+\begin{table}[ht]
+\centering
+\caption{Especificações técnicas adotadas.}
+\label{tab:espec}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Item} & \textbf{Valor} \\
+\midrule
+Curso $X \times Y \times Z$ & $300 \times 300 \times 150$ mm \\
+\linhafina
+Graus de liberdade do mecanismo & 3 translações ($M=3$) \\
+\linhafina
+Fuso (motor fixo na base) & 3\,000 a 6\,000 rpm; 1 a 2 kW \\
+\linhafina
+Materiais usinados & alumínio, madeira, plásticos de engenharia \\
+\linhafina
+Força de corte de projeto & $\approx 200$ N \\
+\linhafina
+Repetibilidade & $\pm 0{,}02$ mm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sistema de coordenadas}
+
+Adota-se o sistema de coordenadas cartesiano destro da Figura~\ref{fig:eixos}, fixo na base da máquina, com as direções definidas a partir da posição do operador:
+\begin{itemize}[nosep]
+  \item $X$: horizontal, para a direita do operador (movimento lateral);
+  \item $Y$: horizontal, do operador para o fundo da máquina (profundidade);
+  \item $Z$: vertical, para cima.
+\end{itemize}
+A origem $O$ situa-se no canto inferior esquerdo e frontal do volume de trabalho (pontilhado). A usinagem de cima para baixo corresponde ao avanço da ferramenta no sentido de $-Z$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x={(1.5cm,0cm)}, y={(0.7cm,0.5cm)}, z={(0cm,1.5cm)}, >=stealth, line join=round]
+  % base da máquina
+  \fill[gray!15] (-0.5,-0.5,0) -- (3.5,-0.5,0) -- (3.5,3.5,0) -- (-0.5,3.5,0) -- cycle;
+  \draw (-0.5,-0.5,0) -- (3.5,-0.5,0) -- (3.5,3.5,0) -- (-0.5,3.5,0) -- cycle;
+  % volume de trabalho
+  \draw[dashed,blue] (0,0,0) -- (3,0,0) -- (3,3,0) -- (0,3,0) -- cycle;
+  \draw[dashed,blue] (0,0,1.5) -- (3,0,1.5) -- (3,3,1.5) -- (0,3,1.5) -- cycle;
+  \draw[dashed,blue] (0,0,0) -- (0,0,1.5);
+  \draw[dashed,blue] (3,0,0) -- (3,0,1.5);
+  \draw[dashed,blue] (3,3,0) -- (3,3,1.5);
+  \draw[dashed,blue] (0,3,0) -- (0,3,1.5);
+  % plataforma e ferramenta (a ferramenta pende da plataforma)
+  \draw[fill=white] (1.1,1.1,1.8) -- (1.9,1.1,1.8) -- (1.9,1.9,1.8) -- (1.1,1.9,1.8) -- cycle;
+  \draw[very thick] (1.5,1.5,1.8) -- (1.5,1.5,1.2);
+  \fill (1.5,1.5,1.2) circle (1.2pt);
+  \node[right] at (2,1.5,1.8) {\small plataforma};
+  \node[below right] at (1.5,1.5,1.4) {\small ponta da ferramenta};
+  % eixos
+  \draw[->,thick] (0,0,0) -- (1.8,0,0) node[below right] {$X$};
+  \draw[->,thick] (0,0,0) -- (0,1.8,0) node[above right] {$Y$};
+  \draw[->,thick] (0,0,0) -- (0,0,1.5) node[above] {$Z$};
+  \fill (0,0,0) circle (1.5pt) node[below left] {$O$};
+  % cotas
+  \node[below] at (1.2,0,0) {\small 300 mm};
+  \node[left] at (0,0,0.75) {\small 150 mm};
+\end{tikzpicture}
+\caption{Sistema de coordenadas e volume de trabalho (esquemático, fora de escala). A ferramenta usina de cima para baixo, avançando no sentido de $-Z$.}
+\label{fig:eixos}
+\end{figure}
+
+\subsection{Metodologia}
+
+O trabalho segue as fases abaixo.
+
+\begin{enumerate}[label=(\alph*),nosep]
+  \item Síntese do tipo: geração da estrutura mecânica adequada.
+  \item Síntese paramétrica: modelos cinemáticos e dinâmicos para avaliar variáveis relevantes frente às especificações técnicas.
+  \item Levantamento do espaço de trabalho.
+  \item Mapeamento dos índices de desempenho ao longo do espaço de trabalho.
+  \item Modelo CAD 3D com animações.
+  \item Descrição detalhada das fases no presente relatório.
+\end{enumerate}
+
+%------------------------------------------------------------
+\section{Fundamentação Teórica}
+\label{sec:teoria}
+%------------------------------------------------------------
+
+Esta seção reúne os conceitos e a teoria utilizados ao longo do trabalho. A ordem segue a do projeto: primeiro o vocabulário e as propriedades que permitem sintetizar a estrutura do mecanismo; depois as ferramentas para modelar, avaliar e otimizar a estrutura escolhida. A Tabela~\ref{tab:roteiro} relaciona cada parte da teoria à fase do projeto em que é usada.
+
+\begin{table}[ht]
+\centering
+\caption{Relação entre a fundamentação teórica e as fases do projeto.}
+\label{tab:roteiro}
+\small
+\begin{tabular}{@{}p{7.2cm}p{7.2cm}@{}}
+\toprule
+\textbf{Fundamentação teórica} & \textbf{Fase do projeto} \\
+\midrule
+Mecanismos e pares (\ref{sec:teoria-pares}), cadeias (\ref{sec:teoria-cadeias}), mobilidade (\ref{sec:teoria-mob}) e conectividade (\ref{sec:teoria-conect}) & síntese do tipo \\
+\linhafina
+Cinemática e singularidades (\ref{sec:teoria-cin}) & síntese paramétrica \\
+\linhafina
+Dinâmica (\ref{sec:teoria-din}) & síntese paramétrica (dimensionamento dos atuadores) \\
+\linhafina
+Otimização (\ref{sec:teoria-otim}) & síntese paramétrica (escolha das dimensões) \\
+\linhafina
+Espaço de trabalho (\ref{sec:teoria-ew}) & levantamento do espaço de trabalho \\
+\linhafina
+Índices de desempenho (\ref{sec:teoria-ind}) & mapeamento dos índices \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Mecanismos, elos e pares cinemáticos}
+\label{sec:teoria-pares}
+
+Quanto à estrutura, um mecanismo é uma combinação de corpos resistentes, conectados de tal maneira que realizem movimento relativo definido \cite{reuleaux1875}. Quanto à função, é um transformador de movimento e de força. Os corpos extensos são os \emph{elos}, e as ligações entre eles são as \emph{articulações}, também chamadas de juntas ou pares cinemáticos.
+
+Os pares cinemáticos mais comuns e seus graus de liberdade estão na Tabela~\ref{tab:pares}.
+
+\begin{table}[ht]
+\centering
+\caption{Pares cinemáticos mais comuns e seus graus de liberdade.}
+\label{tab:pares}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Par cinemático} & \textbf{Graus de liberdade} \\
+\midrule
+Rotação (R) & 1 \\
+\linhafina
+Prismático (P) & 1 \\
+\linhafina
+Helicoidal (H) & 1 \\
+\linhafina
+Cilíndrico (C) & 2 \\
+\linhafina
+Universal (U) & 2 \\
+\linhafina
+Esférico (S) & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os pares são classificados quanto à região de contato em \emph{inferiores}, nos quais o contato ocorre em uma superfície, e \emph{superiores}, nos quais o contato ocorre em uma linha ou em um ponto. Quanto à manutenção do par, são \emph{fechados} quando a própria geometria impede a separação dos elos, e \emph{abertos} quando é necessária uma força externa, como a gravidade ou uma mola.
+
+O paralelogramo articulado plano (Pa) é um laço de quatro elos e quatro pares de rotação de eixos paralelos, com elos opostos de mesmo comprimento. O elo oposto à base executa uma translação circular, sem rotação, de modo que o laço se comporta como um único par equivalente, de um grau de liberdade de translação, entre os dois elos que ele conecta à cadeia. Na contagem de elos e pares, o laço é tratado como esse par equivalente.
+
+O \emph{diagrama cinemático} é a representação esquemática de um mecanismo, na qual elos e pares são substituídos por símbolos normalizados. Ele permite passar do nível concreto, o dos componentes físicos (cilindro, patim, correia), para o nível abstrato, o dos elos e pares, e é nesse segundo nível que a síntese é conduzida.
+
+\subsection{Cadeias cinemáticas, mecanismos seriais e paralelos}
+\label{sec:teoria-cadeias}
+
+Uma cadeia cinemática é um conjunto de elos ligados por pares. Ela é \emph{aberta} quando os elos formam uma sequência em que o primeiro e o último estão livres, e \emph{fechada} quando há ao menos um laço, isto é, um caminho que retorna ao elo de partida.
+
+Um mecanismo de cadeia aberta é dito \emph{serial}: a ferramenta é carregada por uma sequência de elos a partir da base. Em um mecanismo \emph{paralelo}, a plataforma que carrega a ferramenta é ligada à base por duas ou mais cadeias, o que forma cadeias fechadas. De forma geral, os paralelos tendem a ser mais rígidos e a ter menor massa móvel quando os atuadores ficam na base, em troca de menor espaço de trabalho relativo ao tamanho da máquina e de uma cinemática e de singularidades mais complexas \cite{merlet2006}. Essas características orientam várias decisões deste trabalho.
+
+Distingue-se ainda o \emph{grau de liberdade} de um par, propriedade da articulação, da \emph{mobilidade} do mecanismo, propriedade do conjunto, que em geral coincide com o número de motores.
+
+\subsection{Mobilidade}
+\label{sec:teoria-mob}
+
+A mobilidade é calculada pelo critério de Kutzbach--Grübler:
+\begin{equation}
+  M = \lambda\,(N_e - 1) - \sum_{j=1}^{j_{\max}} (\lambda - j)\, n_{P_j},
+  \label{eq:kg}
+\end{equation}
+em que $\lambda$ é o índice do espaço, $N_e$ é o número total de elos e $n_{P_j}$ é o número de pares que permitem $j$ graus de liberdade. O índice vale $\lambda=3$ para mecanismos planos e esféricos e $\lambda=6$ para mecanismos tridimensionais. No caso plano, a equação resulta em $M = 3(N_e-1) - 2n_{P_1} - n_{P_2}$.
+
+O critério~\eqref{eq:kg} tem limitações. Ele supõe que as restrições impostas pelos pares sejam independentes. Em mecanismos com restrições redundantes, como os que contêm pares cujos movimentos pertencem a um mesmo subgrupo, o resultado pode divergir da mobilidade real. A teoria dos grupos de Lie de movimentos rígidos \cite{herve1999,coelho2020} trata esses casos: cada par e cada cadeia geram um conjunto de deslocamentos que forma um subgrupo (por exemplo, translações em uma direção, translações no espaço, rotações em torno de um eixo), e a mobilidade é determinada pela composição e pela interseção desses conjuntos. Quando todos os pares do mecanismo geram movimentos de um mesmo subgrupo, de dimensão $\delta$, o critério~\eqref{eq:kg} permanece válido com $\lambda$ substituído por $\delta$. Neste trabalho, a teoria de grupos é usada para verificar as soluções candidatas quando o critério puder não ser confiável.
+
+\subsection{Conectividade e síntese de cadeias fechadas}
+\label{sec:teoria-conect}
+
+A \emph{conectividade} $C(i,j)$ entre dois elos é o número de coordenadas necessárias para descrever a localização de um elo em relação ao outro ao longo da cadeia. A conectividade de uma cadeia é a conectividade entre seus elos extremos. Para uma cadeia aberta de pares independentes, ela é a soma dos graus de liberdade de seus pares.
+
+\paragraph{Relação fundamental.} Seja um mecanismo paralelo com $m$ cadeias ligando a base à plataforma, de conectividades $C_1,\dots,C_m$. Fechar cada cadeia a partir da primeira cria $m-1$ laços independentes. Se todos os movimentos relativos desses laços pertencem a um espaço de movimentos de dimensão $\delta$, cada laço impõe $\delta$ equações de fechamento, e, supondo restrições independentes, a mobilidade é
+\begin{equation}
+  M = \sum_{k=1}^{m} C_k - \delta\,(m-1).
+  \label{eq:fund}
+\end{equation}
+
+O parâmetro $\delta$ é a dimensão do espaço de movimentos em que as cadeias são formadas (coincidente com $\lambda$ quando os laços percorrem todo o espaço de movimentos do plano ou do espaço geral, $\delta=\lambda$), mas $\delta$ é menor quando todas as cadeias são construídas de modo que seus movimentos pertençam a um subgrupo próprio, como o das translações espaciais, de dimensão 3.
+
+\paragraph{Método alternativo.} Adotando um atuador por cadeia, tem-se $m=M$. A equação~\eqref{eq:fund} dá então a conectividade total das cadeias ativas:
+\begin{equation}
+  C_T = \sum_{k=1}^{m} C_k = M + \delta\,(M-1) = (\delta+1)\,M - \delta.
+  \label{eq:ct}
+\end{equation}
+O método distribui esse total fazendo $C_1=\dots=C_{m-1}=\delta$ e $C_m=M$ \cite{gogu2008}.
+
+\paragraph{Adição de cadeia passiva.} Uma cadeia adicional, sem atuador, pode ser incluída para definir o movimento da plataforma ou aumentar a rigidez. O mecanismo passa a ter $M+1$ cadeias, e a equação~\eqref{eq:fund} resulta em
+\begin{equation}
+  C_T = (\delta+1)\,M,
+  \label{eq:ctpassiva}
+\end{equation}
+com $M$ cadeias ativas de conectividade $\delta$ e uma cadeia passiva de conectividade $M$.
+
+\paragraph{Enumeração.} Definidos $M$, $\delta$ e as conectividades, a síntese do tipo consiste em enumerar as combinações de pares que realizam cada conectividade, verificar a mobilidade de cada candidata e selecionar a arquitetura segundo critérios de atuação, simplicidade e desempenho.
+
+\subsection{Cinemática}
+\label{sec:teoria-cin}
+
+Seja $\mathbf{q}$ o vetor das coordenadas dos atuadores e $\mathbf{x}$ o vetor da posição da plataforma. Para uma plataforma que só se translada, $\mathbf{x}=[x,y,z]^T$. A \emph{cinemática inversa} determina $\mathbf{q}$ dado $\mathbf{x}$, e a \emph{cinemática direta} determina $\mathbf{x}$ dado $\mathbf{q}$. Em mecanismos paralelos, a inversa costuma ser mais simples, pois cada cadeia pode ser tratada separadamente, e a direta costuma ser mais complexa \cite{tsai1999}.
+
+As cadeias fechadas impõem equações de restrição $\boldsymbol{\Phi}(\mathbf{q},\mathbf{x})=\mathbf{0}$. Derivando em relação ao tempo,
+\begin{equation}
+  \mathbf{A}\,\dot{\mathbf{x}} = \mathbf{B}\,\dot{\mathbf{q}}, \qquad \dot{\mathbf{q}} = \mathbf{J}\,\dot{\mathbf{x}}, \quad \mathbf{J}=\mathbf{B}^{-1}\mathbf{A},
+  \label{eq:jac}
+\end{equation}
+em que $\mathbf{J}$ é o jacobiano, que relaciona a velocidade da plataforma à velocidade dos atuadores. Para a plataforma de três translações, $\mathbf{J}$ é uma matriz $3\times 3$.
+
+As \emph{singularidades} ocorrem quando $\mathbf{A}$ ou $\mathbf{B}$ perdem posto \cite{gosselin1990}:
+\begin{itemize}[nosep]
+  \item $\det\mathbf{B}=0$ (singularidade inversa): a plataforma perde graus de liberdade, e ocorre tipicamente no contorno do espaço de trabalho;
+  \item $\det\mathbf{A}=0$ (singularidade direta): a plataforma ganha movimento que não pode ser controlado pelos atuadores, e $\mathbf{J}$ torna-se singular;
+  \item ambas ao mesmo tempo, em configurações particulares.
+\end{itemize}
+Evitar as singularidades, ou ao menos afastar-se delas, é um dos critérios para a escolha das dimensões.
+
+\subsection{Espaço de trabalho}
+\label{sec:teoria-ew}
+
+O espaço de trabalho é o conjunto de posições que a plataforma pode atingir. Em mecanismos paralelos ele é limitado pelo curso dos atuadores, pelos limites de movimento das juntas, pela interferência entre elos e pela presença de singularidades. O levantamento é feito por discretização: percorre-se uma grade de pontos no espaço, resolve-se a cinemática inversa em cada ponto e mantêm-se os pontos em que todas as restrições são satisfeitas. O resultado é comparado com o volume de usinagem especificado.
+
+\subsection{Índices de desempenho}
+\label{sec:teoria-ind}
+
+Os índices quantificam a qualidade da configuração em cada ponto do espaço de trabalho e são mapeados ao longo dele. Os principais são:
+\begin{itemize}[nosep]
+  \item \emph{Condicionamento}: $\kappa(\mathbf{J}) = \sigma_{\max}/\sigma_{\min}$, razão entre o maior e o menor valores singulares de $\mathbf{J}$ \cite{salisbury1982}. Vale 1 em uma configuração isotrópica e tende a infinito nas singularidades. Seu inverso, $1/\kappa$, varia entre 0 e 1. O índice só é significativo quando as linhas de $\mathbf{J}$ têm unidades homogêneas, o que ocorre quando os três atuadores são do mesmo tipo;
+  \item \emph{Manipulabilidade}: $w = \sqrt{\det(\mathbf{G}\mathbf{G}^T)}$, com $\mathbf{G}=\mathbf{J}^{-1}$, que mede o volume do elipsoide de velocidades da plataforma para velocidades unitárias dos atuadores \cite{yoshikawa1985};
+  \item \emph{Rigidez}: pelo princípio dos trabalhos virtuais, as forças $\boldsymbol{\tau}$ dos atuadores se relacionam à força $\mathbf{f}$ na plataforma por $\mathbf{f}=\mathbf{J}^T\boldsymbol{\tau}$. Considerando apenas a rigidez $k_i$ de cada cadeia de atuação, $\mathbf{K} = \mathbf{J}^T\,\mathbf{K}_q\,\mathbf{J}$, com $\mathbf{K}_q=\mathrm{diag}(k_i)$. O menor autovalor de $\mathbf{K}$ indica a direção menos rígida em cada ponto. Esse modelo considera apenas a flexibilidade dos atuadores e fornece um limite superior da rigidez real;
+  \item \emph{Transmissão de força}: a mesma relação $\mathbf{f}=\mathbf{J}^T\boldsymbol{\tau}$ indica a força máxima que a plataforma pode exercer em cada direção, a comparar com a força de corte de projeto.
+\end{itemize}
+
+\subsection{Dinâmica}
+\label{sec:teoria-din}
+
+Para dimensionar os atuadores, as forças necessárias são obtidas pelo princípio dos trabalhos virtuais. Desprezando a inércia das cadeias e considerando apenas a plataforma, de massa $m_p$, sob a força de corte $\mathbf{f}_c$ e a gravidade $\mathbf{g}$,
+\begin{equation}
+  \boldsymbol{\tau} = \mathbf{J}^{-T}\left[\, m_p(\ddot{\mathbf{x}} - \mathbf{g}) - \mathbf{f}_c \,\right].
+  \label{eq:din}
+\end{equation}
+Modelos mais completos, que incluem a massa e a inércia das cadeias, são obtidos pelas formulações de Newton--Euler ou de Lagrange. A massa da parte móvel é o parâmetro que liga a dinâmica às decisões de projeto, como a posição do motor do fuso.
+
+\subsection{Otimização}
+\label{sec:teoria-otim}
+
+A otimização consiste em encontrar o vetor de variáveis $\mathbf{x}=[x_1,\dots,x_N]^T$ que minimiza uma função-objetivo $f(\mathbf{x})$ sujeita a restrições de desigualdade $\mathbf{g}(\mathbf{x})\geq\mathbf{0}$ e de igualdade $\mathbf{h}(\mathbf{x})=\mathbf{0}$. Em sistemas mecânicos, $f$ representa um critério de projeto, como maximizar o espaço de trabalho ou minimizar o pior condicionamento, e as variáveis são as dimensões do mecanismo.
+
+O método do gradiente reduzido generalizado \cite{gabriele1977} se aplica a funções-objetivo não lineares com restrições lineares ou não lineares e usa derivadas de primeira ordem. Incluindo variáveis de folga, as desigualdades tornam-se igualdades e restam $M$ restrições $\mathbf{h}(\mathbf{x})=\mathbf{0}$. As variáveis são divididas em $N-M$ independentes, $\mathbf{z}$, e $M$ dependentes, $\mathbf{y}$. A variação da função é
+\[
+  df = \nabla_z f^T d\mathbf{z} + \nabla_y f^T d\mathbf{y},
+\]
+e a variação das restrições, $\mathbf{C}\,d\mathbf{z} + \mathbf{D}\,d\mathbf{y} = \mathbf{0}$, com $\mathbf{C}=\partial\mathbf{h}/\partial\mathbf{z}$ e $\mathbf{D}=\partial\mathbf{h}/\partial\mathbf{y}$, fornece $d\mathbf{y} = -\mathbf{D}^{-1}\mathbf{C}\,d\mathbf{z}$. Substituindo,
+\begin{equation}
+  df = \left(\nabla_z f - (\mathbf{D}^{-1}\mathbf{C})^T\nabla_y f\right)^T d\mathbf{z} = \nabla_r f^T\, d\mathbf{z},
+  \label{eq:grg}
+\end{equation}
+em que $\nabla_r f$ é o gradiente reduzido generalizado. A cada iteração, move-se $\mathbf{z}$ no sentido de $-\nabla_r f$ e corrige-se $\mathbf{y}$ para restaurar $\mathbf{h}=\mathbf{0}$; o ponto ótimo satisfaz $\nabla_r f=\mathbf{0}$.
+
+
+%------------------------------------------------------------
+\section{Síntese do Tipo}
+\label{sec:sintese}
+%------------------------------------------------------------
+
+Esta seção aplica a teoria da Seção~\ref{sec:teoria} à síntese do tipo da fresadora. Ela é conduzida como uma sequência de passos. Em cada um são apresentados o que se faz, o resultado obtido, o que poderia ter ocorrido com outra escolha e para onde cada decisão leva o restante do projeto. O caso tratado, de três translações, é o mais simples dentro dos requisitos e foi escolhido para que o foco permaneça no método.
+
+\subsection{Visão geral do procedimento}
+
+\begin{enumerate}[label=Passo \arabic*:,leftmargin=2cm,nosep]
+  \item Definir o movimento de saída da plataforma e, com ele, a mobilidade $M$.
+  \item Escolher o espaço de movimentos $\delta$ em que as cadeias do mecanismo serão construídas.
+  \item Determinar o número de cadeias ativas e a conectividade de cada uma.
+  \item Decidir sobre a eventual adição de uma cadeia passiva.
+  \item Enumerar as combinações de pares cinemáticos que realizam essas conectividades.
+  \item Verificar a mobilidade de cada candidata e selecionar a arquitetura.
+\end{enumerate}
+
+\subsection{Passo 1: movimento de saída e mobilidade}
+
+O movimento exigido da plataforma, que carrega a ferramenta, é de translação nas direções $X$, $Y$ e $Z$. Portanto,
+\[
+  M = 3.
+\]
+
+\textbf{O que poderia ter sido diferente.} Caso fosse adotada também uma rotação em torno de $Z$ ($M=4$, movimento do tipo Schönflies) ou duas inclinações da ferramenta ($M=5$), o número de atuadores e a escolha do espaço de movimentos seriam outros.
+
+\textbf{Consequência.} Com $M=3$ a máquina é capaz de usinar de cima para baixo, o que é compatível com o escopo definido, mas não permite inclinar a ferramenta. Qualquer necessidade futura de orientação da ferramenta exigiria reiniciar o procedimento neste passo.
+
+\subsection{Passo 2: escolha do espaço de movimentos \texorpdfstring{$\delta$}{delta}}
+
+Para o mesmo $M=3$ existem diferentes famílias de mecanismos, conforme o espaço de movimentos em que as cadeias são formadas. Fixando $M=3$ e $m=M=3$ na equação~\eqref{eq:fund}, a soma das conectividades é $\sum C_k = 3 + 2\delta$. A Tabela~\ref{tab:delta} compara as opções.
+
+\begin{table}[ht]
+\centering
+\caption{Opções de espaço de movimentos para $M=3$ (translação espacial).}
+\label{tab:delta}
+\begin{tabular}{@{}cccp{6.2cm}@{}}
+\toprule
+$\delta$ & $\sum C_k$ & Conectividades & Característica \\
+\midrule
+3 & 9 & 3, 3, 3 & cadeias cujos movimentos são apenas translações; estruturas simples \\
+\linhafina
+4 & 12 & 4, 4, 4 & pernas em subgrupos de Schönflies de eixos distintos; mobilidade verificada por teoria de grupos \\
+\linhafina
+6 & 15 & 5, 5, 5 & cadeias espaciais gerais, com geometria especial para não gerar rotações \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na linha $\delta=4$, as pernas pertencem a subgrupos de Schönflies de eixos distintos, e não a um mesmo subgrupo. A equação~\eqref{eq:fund} não se aplica diretamente a esse caso, e a mobilidade é obtida pela interseção dos subgrupos das pernas (Seção~\ref{sec:teoria-mob}).
+
+\textbf{Decisão.} Adotou-se $\delta=3$. Todas as cadeias têm conectividade 3 e são formadas por pares cujo conjunto de movimentos possíveis é composto apenas por translações. Os principais motivos são a simplicidade do modelo cinemático e a menor chance de aparecerem rotações indesejadas da plataforma, o que mantém o problema compatível com o foco metodológico.
+
+\textbf{O que poderia ter ocorrido com $\delta=6$.} As cadeias teriam conectividade 5, com pares universais ou esféricos, e a plataforma só ficaria restrita a translações por uma condição geométrica entre os eixos das cadeias. Essa solução tem projeto mais delicado, pois uma pequena imprecisão de montagem pode liberar rotações indesejadas.
+
+\textbf{O que poderia ter ocorrido com $\delta=4$.} As cadeias teriam conectividade 4 e pertenceriam a subgrupos de Schönflies de eixos distintos, isto é, permitiriam as três translações e uma rotação em torno de um eixo próprio de cada cadeia. A plataforma só ficaria sem rotação pela interseção dos três subgrupos, que é o subgrupo das translações. Pares de rotação passariam a poder compor as cadeias, e arquiteturas usuais, como o Delta linear e o robô paralelo cartesiano de Kim e Tsai, entrariam na enumeração. A mobilidade deixaria de poder ser obtida pela equação~\eqref{eq:fund} e passaria a depender da verificação por teoria de grupos, pois, segundo as notas de aula, o critério de Kutzbach--Grübler resulta em $M=0$ para o robô cartesiano de Kim e Tsai, de mobilidade real 3. Esse resultado indica menor grau de redundância de restrições que o da solução com $\delta=3$, em que o critério com $\lambda=6$ resulta em $-3$, o que tende a reduzir a exigência de tolerâncias de montagem. Os Passos 2 a 6 teriam de ser refeitos com a nova enumeração, e o jacobiano, em geral, deixaria de ser a identidade, de modo que os índices de desempenho variariam também por efeito dos atuadores.
+
+\textbf{Consequência.} Com $\delta=3$, cada cadeia precisa gerar sozinha as três translações da plataforma, e apenas pares e laços de movimento puramente translacional podem compô-la (Passo 5). Isso simplifica a verificação de mobilidade, mas exclui arquiteturas cujas pernas contêm rotações, como as do tipo Delta.
+
+\subsection{Passo 3: número e conectividade das cadeias ativas}
+
+Adota-se um atuador por cadeia, de modo que $m=M$. Retomando a equação~\eqref{eq:ct} e a distribuição de conectividades do método alternativo (Seção~\ref{sec:teoria-conect}), para a fresadora, com $M=3$ e $\delta=3$, tem-se:
+\begin{align}
+  C_T &= (3+1)\cdot 3 - 3 = 9, \\
+  m &= 3 \text{ cadeias ativas}, \\
+  C_1 &= C_2 = C_3 = 3.
+\end{align}
+
+\textbf{Decisão.} Três cadeias ativas, de conectividade 3, com um atuador por cadeia, preferencialmente fixo na base para reduzir a inércia da parte móvel.
+
+\textbf{O que poderia ter ocorrido.} Caso seja escolhido $m<M$, não haveria atuadores suficientes para comandar os três movimentos. Caso seja escolhido $m>M$, o mecanismo teria atuação redundante, o que pode melhorar a rigidez e evitar singularidades, mas exige um controle mais elaborado.
+
+\subsection{Passo 4: cadeia passiva}
+
+Retomando o método da adição de cadeia passiva (Seção~\ref{sec:teoria-conect}), o mecanismo passa a ter $m+1$ cadeias e a soma das conectividades é $C_T=(\delta+1)M$, equação~\eqref{eq:ctpassiva}, com $M$ cadeias ativas de conectividade $\delta$ e uma cadeia passiva de conectividade $M$. Esse é o princípio de arquiteturas como a do Tricept, formada por três cadeias do tipo UPS e uma cadeia central passiva do tipo UP.
+
+No caso analisado, o resultado do Passo 3 permanece válido, pois as três cadeias ativas mantêm conectividade 3 e a cadeia passiva adicional teria conectividade $M=3$, o que totaliza $C_T = 3\cdot 3 + 3 = 12 = (3+1)\cdot 3$. A inclusão da cadeia passiva acarreta, no entanto, as seguintes consequências:
+\begin{itemize}[nosep]
+  \item a cadeia passiva precisa, por si só, ser compatível com o movimento de translação, o que restringe os pares que podem compô-la;
+  \item como o espaço de movimentos escolhido já limita as cadeias ativas a translações, a cadeia passiva tende a ser redundante em termos de restrições, o que torna o mecanismo hiperestático. A consequência é maior rigidez, mas exigência de tolerâncias de fabricação e montagem mais apertadas;
+  \item a mobilidade deve ser verificada novamente com os critérios do Passo 6, pois a redundância pode levar a resultados incorretos pelo critério~\eqref{eq:kg}.
+\end{itemize}
+
+\textbf{Decisão.} Neste trabalho não se adota cadeia passiva, para manter o caso mais simples. O procedimento acima mostra como incluí-la em uma extensão futura sem refazer os passos anteriores.
+
+\subsection{Observação: transmissão da rotação do fuso}
+
+A rotação da ferramenta não é um grau de liberdade do mecanismo, mas a forma como ela chega à plataforma influencia a síntese. A Tabela~\ref{tab:fuso} compara as opções consideradas.
+
+\begin{table}[ht]
+\centering
+\caption{Opções para a transmissão da rotação do fuso.}
+\label{tab:fuso}
+\small
+\begin{tabular}{@{}p{3.3cm}p{5.6cm}p{5.0cm}@{}}
+\toprule
+\textbf{Opção} & \textbf{Característica} & \textbf{Consequência} \\
+\midrule
+Motor na plataforma & solução mais simples; permite altas rotações & aumenta a massa da parte móvel e a inércia dos atuadores \\
+\linhafina
+Eixo telescópico com juntas universais, motor fixo na base & plataforma mais leve; solução usada, por exemplo, em robôs do tipo Delta & limita a rotação e o ângulo de trabalho das juntas universais; exige balanceamento \\
+\linhafina
+Eixo flexível & dispensa o alinhamento entre motor e plataforma & limita o torque transmitido e a precisão \\
+\linhafina
+Mesa em $X$--$Y$ com fuso fixo e deslocamento em $Z$ & configuração comum de máquinas convencionais & o mecanismo de cadeia fechada teria $M=2$ e o conjunto seria híbrido (paralelo mais série), o que pode não atender diretamente ao requisito de uma cadeia fechada de mobilidade $M\geq 3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Decisão.} Adota-se o eixo telescópico com juntas universais e motor fixo na base. Esse eixo é uma transmissão de potência entre a base e o rotor do fuso, e não uma cadeia de posicionamento da plataforma, de modo que não entra na contagem de cadeias ativas nem na soma $C_T$. Resta verificar que ele não adiciona restrições ao movimento de translação da plataforma, o que ocorre quando as juntas universais e o trecho telescópico acompanham livremente a posição da plataforma. Para essa solução, a faixa de rotação do fuso foi fixada na Tabela~\ref{tab:espec} em valores compatíveis com juntas universais.
+
+\textbf{Alternativa de reserva.} Se a transmissão se mostrar inviável, volta-se à opção de motor na plataforma, sem alterar as conclusões dos Passos 1 a 4, pois o efeito é apenas sobre a massa da plataforma e sobre os índices de desempenho dinâmicos.
+
+\subsection{Passo 5: enumeração das cadeias}
+
+Com $\delta=3$, cada cadeia ativa deve gerar, sozinha, as três translações da plataforma. Só podem compô-la, portanto, os pares e laços cujos movimentos pertencem ao subgrupo das translações. A Tabela~\ref{tab:elegiveis} classifica os elementos.
+
+\begin{table}[ht]
+\centering
+\caption{Elementos candidatos às cadeias e sua pertinência ao subgrupo das translações.}
+\label{tab:elegiveis}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Elemento} & \textbf{Movimento gerado} & \textbf{Pertence às translações?} \\
+\midrule
+P & translação retilínea & sim \\
+\linhafina
+Pa & translação circular, sem rotação & sim \\
+\linhafina
+R & rotação & não \\
+\linhafina
+C & rotação e translação no mesmo eixo & não \\
+\linhafina
+H & rotação acoplada à translação & não \\
+\linhafina
+U & duas rotações & não \\
+\linhafina
+S & três rotações & não \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Restam P e Pa. Uma cadeia de conectividade 3 é uma sequência de três desses elementos cujas direções e planos de movimento são independentes, de modo que o conjunto de deslocamentos gerado tenha dimensão 3. Existem $2^3=8$ sequências: PPP, PPPa, PPaP, PaPP, PPaPa, PaPPa, PaPaP e PaPaPa. Com o atuador no primeiro elemento, junto à base, a cadeia fica caracterizada pelo tipo do elemento atuado (P ou Pa) e pela composição dos dois elementos passivos (PP, PPa ou PaPa), o que resulta em seis tipos (Tabela~\ref{tab:cand}).
+
+Adotando três cadeias iguais, com os elementos atuados nas direções ortogonais $X$, $Y$ e $Z$, e dispondo em cada cadeia os elementos passivos no plano perpendicular à direção do atuador (direções dos pares P perpendiculares a ela e eixos dos pares Pa paralelos a ela), a coordenada da plataforma na direção do atuador de uma cadeia depende apenas desse atuador. Cada atuador comanda, assim, uma coordenada da plataforma. Escrevendo $s_i$ para a coordenada de um atuador linear e $\theta_i$ para a de um atuador rotativo, e com $\ell$ o comprimento da manivela do paralelogramo atuado, a relação com a coordenada $x_i$ da plataforma em cada tipo está na Tabela~\ref{tab:cand}.
+
+\begin{table}[ht]
+\centering
+\caption{Tipos de cadeia ativa de conectividade 3 no subgrupo das translações. A relação refere-se à coordenada da plataforma na direção do atuador.}
+\label{tab:cand}
+\small
+\begin{tabular}{@{}lllp{4.6cm}@{}}
+\toprule
+\textbf{Tipo} & \textbf{Atuador} & \textbf{Relação} & \textbf{Elementos passivos} \\
+\midrule
+$\underline{\mathrm{P}}$--PP & linear & $x_i = s_i$ & duas guias lineares \\
+\linhafina
+$\underline{\mathrm{P}}$--PPa & linear & $x_i = s_i$ & uma guia e um paralelogramo \\
+\linhafina
+$\underline{\mathrm{P}}$--PaPa & linear & $x_i = s_i$ & dois paralelogramos \\
+\linhafina
+$\underline{\mathrm{Pa}}$--PP & rotativo & $x_i = \ell\sin\theta_i$ & duas guias lineares \\
+\linhafina
+$\underline{\mathrm{Pa}}$--PPa & rotativo & $x_i = \ell\sin\theta_i$ & uma guia e um paralelogramo \\
+\linhafina
+$\underline{\mathrm{Pa}}$--PaPa & rotativo & $x_i = \ell\sin\theta_i$ & dois paralelogramos \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os critérios de seleção são: a forma da relação entre a coordenada atuada e a posição da plataforma, que determina o jacobiano; o tipo e a posição do atuador; a massa e o atrito dos elementos passivos; a rigidez; e a simplicidade construtiva com componentes padronizados.
+
+\textbf{Decisão.} Seleciona-se o tipo $\underline{\mathrm{P}}$--PaPa para as três cadeias. O atuador linear com fuso de esferas fixo na base é uma solução padronizada em máquinas de bancada; a relação $x_i=s_i$ torna o jacobiano dos atuadores a matriz identidade; e dois paralelogramos no plano perpendicular ao atuador dispensam guias lineares longas sobre a parte móvel, além de manterem a orientação da plataforma. A arquitetura resultante é a $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$: três eixos lineares atuados, fixos na base e alinhados com $X$, $Y$ e $Z$, cada um ligado à plataforma por dois paralelogramos em série cujos eixos de rotação são paralelos ao atuador.
+
+\textbf{O que poderia ter ocorrido.} Os tipos com atuador rotativo ($\underline{\mathrm{Pa}}$) têm relação $x_i=\ell\sin\theta_i$, e o jacobiano deixa de ser constante, com singularidade em $\theta_i=\pm 90^\circ$. Os tipos com guias passivas (PP) têm cinemática idêntica, mas carregam guias lineares sobre a parte móvel, com maior massa e atrito. Arquiteturas usuais como o Delta linear e o robô paralelo cartesiano de Kim e Tsai, citado nas notas de aula, têm pernas de conectividade 4 em subgrupos de Schönflies de eixos distintos. Elas correspondem à linha $\delta=4$ da Tabela~\ref{tab:delta} e não são geradas com a escolha $\delta=3$.
+
+\textbf{Consequência.} Com $\mathbf{J}=\mathbf{I}$, os índices que dependem apenas do jacobiano dos atuadores são constantes em todo o espaço de trabalho. A variação dos índices ao longo dele passa a vir das cadeias passivas, isto é, da rigidez dos paralelogramos e de suas singularidades, que ocorrem quando um braço fica totalmente estendido ou dobrado. O levantamento do espaço de trabalho deve considerar o alcance desses braços, e o modelo de rigidez deve incluir a flexibilidade das cadeias passivas.
+
+\subsection{Passo 6: verificação da arquitetura}
+
+\textbf{Conectividade.} Cada cadeia tem um par prismático e dois paralelogramos, cada um contabilizado como um único par equivalente de translação de um grau de liberdade, o que resulta em $C=3$.
+
+\textbf{Mobilidade.} O mecanismo tem $N_e = 2 + 3\times 2 = 8$ elos (base, plataforma e, em cada cadeia, o cursor do atuador e o elo intermediário entre os dois paralelogramos) e $n_{P_1}=9$ pares equivalentes de um grau de liberdade. Como todos os pares geram movimentos do subgrupo das translações, o critério~\eqref{eq:kg} vale com $\lambda=\delta=3$:
+\begin{equation}
+  M = 3\,(8-1) - 2\cdot 9 = 3.
+\end{equation}
+A equação~\eqref{eq:fund} fornece o mesmo valor: $M = 3\cdot 3 - 3\,(3-1) = 3$. Com o índice espacial $\lambda=6$, o critério resultaria em $6\,(8-1) - 5\cdot 9 = -3$, valor negativo que indica restrições redundantes: a estrutura é hiperestática, e a mobilidade real só é obtida corretamente com $\delta=3$.
+
+\textbf{Teoria de grupos.} O conjunto de deslocamentos permitido pela cadeia $i$ é formado por uma translação ao longo da direção do atuador somada a uma translação no plano perpendicular a ela, e pertence ao subgrupo das translações. A interseção dos conjuntos das três cadeias é, portanto, o subgrupo das translações, de dimensão 3: a plataforma tem três translações e nenhuma rotação, o que confirma $M=3$.
+
+\textbf{Cinemática.} A cinemática inversa é $\mathbf{q}=\mathbf{x}$, a menos de uma constante de origem, de modo que $\mathbf{J}=\mathbf{I}$ na equação~\eqref{eq:jac} e $\kappa(\mathbf{J})=1$ em todo o espaço de trabalho. A cinemática direta é igualmente trivial. Os paralelogramos de cada cadeia passiva definem, no plano perpendicular ao atuador, uma região anular de alcance $|a-b|\leq r\leq a+b$, em que $a$ e $b$ são os comprimentos dos braços e $r$ é a distância entre o ponto de fixação da cadeia e a posição da plataforma. Os limites dessa região são singularidades da cadeia passiva e restringem o espaço de trabalho.
+
+\textbf{Atuação.} Os três atuadores ficam fixos na base, e a parte móvel não carrega motores de posicionamento.
+
+A arquitetura $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ atende, portanto, aos requisitos de espaço tridimensional, mobilidade $M=3$ e cadeia cinemática fechada.
+
+\subsection{Resumo das decisões da síntese do tipo}
+
+A Tabela~\ref{tab:decisoes} reúne as decisões tomadas ao longo dos passos, as alternativas consideradas e as consequências de cada escolha.
+
+\begin{table}[ht]
+\centering
+\caption{Decisões tomadas na síntese do tipo, alternativas e consequências.}
+\label{tab:decisoes}
+\small
+\begin{tabular}{@{}p{2.6cm}p{3.1cm}p{3.6cm}p{4.2cm}@{}}
+\toprule
+\textbf{Decisão} & \textbf{Escolha} & \textbf{Alternativas} & \textbf{Consequência} \\
+\midrule
+Mobilidade $M$ & 3 translações & 3T1R ($M=4$), 5 eixos ($M=5$) & sem orientação da ferramenta \\
+\linhafina
+Espaço de movimentos $\delta$ & 3 & 4, 6 & pares limitados a translações; modelo simples \\
+\linhafina
+Número de cadeias ativas $m$ & 3 ($m=M$) & $m>M$ (atuação redundante) & um atuador por cadeia \\
+\linhafina
+Conectividades & 3, 3, 3 & 4, 4, 4 ($\delta=4$); 5, 5, 5 ($\delta=6$) & $C_T=9$ \\
+\linhafina
+Cadeia passiva & não adotada & uma cadeia de conectividade 3 & $C_T=12$; mais rigidez e hiperestaticidade \\
+\linhafina
+Tipo de cadeia & $\underline{\mathrm{P}}$--PaPa & demais tipos da Tabela~\ref{tab:cand} & $\mathbf{J}=\mathbf{I}$; atuador linear na base \\
+\linhafina
+Arquitetura & $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ & Delta linear e cartesiano de Kim e Tsai ($\delta=4$) & índices variam pelas cadeias passivas \\
+\linhafina
+Rotação do fuso & eixo telescópico com juntas universais, motor na base & motor na plataforma; eixo flexível; mesa em $X$--$Y$ & plataforma mais leve; rotação limitada \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%------------------------------------------------------------
+\section{Síntese Paramétrica}
+\label{sec:parametrica}
+%------------------------------------------------------------
+
+\subsection{Modelo cinemático}
+\label{sec:cinematico}
+
+Os eixos $X$, $Y$ e $Z$ da Figura~\ref{fig:eixos} são representados pelos vetores unitários $\mathbf{e}_1$, $\mathbf{e}_2$ e $\mathbf{e}_3$, e os índices das cadeias são tomados em ordem cíclica ($i=1,2,3$, com $\mathbf{e}_4=\mathbf{e}_1$ e $\mathbf{e}_5=\mathbf{e}_2$). A cadeia $i$ tem o atuador na direção $\mathbf{e}_i$, e seus dois paralelogramos trabalham no plano perpendicular a ela, de eixos $\mathbf{e}_{i+1}$ e $\mathbf{e}_{i+2}$. Os parâmetros e variáveis do modelo estão na Tabela~\ref{tab:param}, e a Figura~\ref{fig:cadeia} mostra o plano de uma cadeia.
+
+\begin{table}[ht]
+\centering
+\caption{Parâmetros e variáveis do modelo cinemático.}
+\label{tab:param}
+\small
+\begin{tabular}{@{}lp{10.5cm}@{}}
+\toprule
+\textbf{Símbolo} & \textbf{Significado} \\
+\midrule
+$\mathbf{p}=[x,y,z]^T$ & posição da ponta da ferramenta no sistema $XYZ$ \\
+\linhafina
+$s_i$ & coordenada do atuador $i$ (cursor ao longo de $\mathbf{e}_i$) \\
+\linhafina
+$\mathbf{c}_i$ & posição lateral do trilho $i$, com $\mathbf{e}_i^T\mathbf{c}_i=0$ \\
+\linhafina
+$\mathbf{B}_i=\mathbf{c}_i+s_i\mathbf{e}_i$ & ponto de fixação do primeiro braço da cadeia $i$ no cursor \\
+\linhafina
+$\mathbf{d}_i$ & vetor da ponta da ferramenta ao ponto de fixação da cadeia $i$ na plataforma \\
+\linhafina
+$a$, $b$ & comprimentos dos dois braços de cada cadeia \\
+\linhafina
+$\varphi_i$, $\psi_i$ & ângulos absolutos dos braços da cadeia $i$ no plano $(\mathbf{e}_{i+1},\mathbf{e}_{i+2})$ \\
+\linhafina
+$\gamma_i=\psi_i-\varphi_i$ & ângulo relativo entre os braços da cadeia $i$ \\
+\linhafina
+$\sigma_i=\pm 1$ & configuração do cotovelo da cadeia $i$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth]
+  \draw[->] (-0.5,0) -- (3.9,0) node[right] {$\mathbf{e}_{i+1}$};
+  \draw[->] (0,-0.5) -- (0,4.4) node[above] {$\mathbf{e}_{i+2}$};
+  \draw[very thick] (0,0) -- (2.598,1.5) node[midway,below right] {$a$};
+  \draw[very thick] (2.598,1.5) -- (2.216,3.667) node[midway,right] {$b$};
+  \draw[dashed] (0,0) -- (2.216,3.667) node[midway,left] {$\rho_i$};
+  \draw[dotted] (2.598,1.5) -- (3.7,1.5);
+  \draw (0.8,0) arc (0:30:0.8) node[midway,right] {$\varphi_i$};
+  \draw (3.298,1.5) arc (0:100:0.7) node[midway,right] {$\psi_i$};
+  \fill (0,0) circle (2pt) node[below left] {$\mathbf{B}_i$};
+  \fill (2.216,3.667) circle (2pt) node[above right] {$\mathbf{p}+\mathbf{d}_i$};
+\end{tikzpicture}
+\caption{Plano da cadeia $i$, perpendicular ao atuador: braços de comprimentos $a$ e $b$, ângulos absolutos $\varphi_i$ e $\psi_i$ e distância $\rho_i$ entre o ponto de fixação do primeiro braço e o da plataforma.}
+\label{fig:cadeia}
+\end{figure}
+
+\paragraph{Equações de fechamento.} Como a plataforma só se translada, o ponto de fixação da cadeia $i$ na plataforma é $\mathbf{p}+\mathbf{d}_i$. O fechamento da cadeia $i$ é
+\begin{equation}
+  \mathbf{p}+\mathbf{d}_i = \mathbf{c}_i + s_i\,\mathbf{e}_i + a\left(\cos\varphi_i\,\mathbf{e}_{i+1}+\sin\varphi_i\,\mathbf{e}_{i+2}\right) + b\left(\cos\psi_i\,\mathbf{e}_{i+1}+\sin\psi_i\,\mathbf{e}_{i+2}\right).
+  \label{eq:fech}
+\end{equation}
+A componente da equação~\eqref{eq:fech} ao longo de $\mathbf{e}_i$ envolve apenas o atuador, e as duas componentes no plano envolvem apenas as variáveis passivas.
+
+\paragraph{Cinemática inversa.} Da componente ao longo de $\mathbf{e}_i$,
+\begin{equation}
+  s_i = \mathbf{e}_i^T(\mathbf{p}+\mathbf{d}_i).
+  \label{eq:inv}
+\end{equation}
+Escrevendo $\mathbf{r}_i=[\,\mathbf{e}_{i+1}^T(\mathbf{p}+\mathbf{d}_i-\mathbf{c}_i),\ \mathbf{e}_{i+2}^T(\mathbf{p}+\mathbf{d}_i-\mathbf{c}_i)\,]^T$ para a parte no plano e $\rho_i=\lVert\mathbf{r}_i\rVert$, o ângulo relativo entre os braços resulta da lei dos cossenos:
+\begin{equation}
+  \cos\gamma_i = \frac{\rho_i^2-a^2-b^2}{2ab}, \qquad \gamma_i=\sigma_i\arccos\!\left(\frac{\rho_i^2-a^2-b^2}{2ab}\right),
+  \label{eq:gamma}
+\end{equation}
+e o ângulo do primeiro braço é
+\begin{equation}
+  \varphi_i = \operatorname{atan2}(r_{i,2},r_{i,1}) - \operatorname{atan2}\!\left(b\sin\gamma_i,\ a+b\cos\gamma_i\right), \qquad \psi_i=\varphi_i+\gamma_i.
+  \label{eq:phi}
+\end{equation}
+A solução existe se, e somente se, $|a-b|\leq\rho_i\leq a+b$, o que define a região anular de alcance de cada cadeia e, junto com os cursos dos atuadores, as condições de viabilidade de uma posição.
+
+\paragraph{Cinemática direta.} Invertendo a equação~\eqref{eq:inv},
+\begin{equation}
+  p_i = s_i - \mathbf{e}_i^T\mathbf{d}_i, \qquad i=1,2,3,
+  \label{eq:dir}
+\end{equation}
+isto é, a posição da plataforma é obtida diretamente das coordenadas dos atuadores, sem múltiplas soluções.
+
+\paragraph{Jacobiano.} Com $\mathbf{q}=[s_1,s_2,s_3]^T$, a equação~\eqref{eq:inv} mostra que $\mathbf{q}$ difere de $\mathbf{p}$ por uma constante, e portanto
+\begin{equation}
+  \dot{\mathbf{q}}=\mathbf{J}\,\dot{\mathbf{p}}, \qquad \mathbf{J}=\mathbf{I}.
+  \label{eq:jacI}
+\end{equation}
+Em termos da equação~\eqref{eq:jac}, $\mathbf{A}=\mathbf{B}=\mathbf{I}$, e o mecanismo não tem singularidades associadas aos atuadores.
+
+\paragraph{Variáveis passivas.} As velocidades dos braços de cada cadeia seguem da derivada da parte no plano da equação~\eqref{eq:fech}:
+\begin{equation}
+  \dot{\mathbf{r}}_i = \mathbf{A}_i
+  \begin{bmatrix}\dot\varphi_i\\ \dot\psi_i\end{bmatrix}, \qquad
+  \mathbf{A}_i=\begin{bmatrix}-a\sin\varphi_i & -b\sin\psi_i\\ a\cos\varphi_i & b\cos\psi_i\end{bmatrix}, \qquad
+  \det\mathbf{A}_i = ab\sin\gamma_i.
+  \label{eq:passivo}
+\end{equation}
+A matriz $\mathbf{A}_i$ torna-se singular quando $\sin\gamma_i=0$, isto é, quando o braço está totalmente estendido ($\rho_i=a+b$) ou dobrado ($\rho_i=|a-b|$). Essas são as singularidades do mecanismo, e $|\sin\gamma_i|$ mede a distância a elas.
+
+\paragraph{Configurações.} Cada cadeia admite duas configurações de cotovelo ($\sigma_i=\pm1$), o que dá oito combinações possíveis para as mesmas posições da plataforma. A mudança de configuração exige passar por $\gamma_i=0$ ou $\gamma_i=\pi$, onde a cadeia é singular, de modo que $\sigma_i$ é mantido constante em todo o espaço de trabalho.
+
+\paragraph{Verificação numérica.} O modelo foi implementado em Python e verificado em pontos do volume de usinagem, com parâmetros geométricos iniciais. A cinemática direta recupera a posição da plataforma a partir das coordenadas obtidas pela inversa, o resíduo das equações de fechamento é da ordem de $10^{-13}$ mm, e o jacobiano calculado por diferenças finitas coincide com a identidade, com diferença da ordem de $10^{-10}$.
+
+%------------------------------------------------------------
+\begin{thebibliography}{9}
+
+\bibitem{reuleaux1875}
+REULEAUX, F. \textit{Theoretische Kinematik: Grundzüge einer Theorie des Maschinenwesens}. Braunschweig: Vieweg, 1875.
+
+\bibitem{herve1999}
+HERVÉ, J. M. The Lie group of rigid body displacements, a fundamental tool for mechanism design. \textit{Mechanism and Machine Theory}, v. 34, n. 5, p. 719--730, 1999.
+
+\bibitem{gabriele1977}
+GABRIELE, G. A.; RAGSDELL, K. M. The generalized reduced gradient method: a reliable tool for optimal design. \textit{Journal of Engineering for Industry}, v. 99, n. 2, p. 394--400, 1977.
+
+\bibitem{coelho2020}
+COELHO, T. A. H. \textit{Notas de aula de PMR 3220 -- Projeto de Mecanismos}: Terminologia, Mobilidade e Síntese de Mecanismos. Escola Politécnica da USP, 2020.
+
+\bibitem{gogu2008}
+GOGU, G. \textit{Structural synthesis of parallel robots, Part 1: Methodology}. Dordrecht: Springer, 2008.
+
+\bibitem{merlet2006}
+MERLET, J.-P. \textit{Parallel robots}. 2. ed. Dordrecht: Springer, 2006.
+
+\bibitem{tsai1999}
+TSAI, L.-W. \textit{Robot analysis: the mechanics of serial and parallel manipulators}. New York: Wiley, 1999.
+
+\bibitem{gosselin1990}
+GOSSELIN, C.; ANGELES, J. Singularity analysis of closed-loop kinematic chains. \textit{IEEE Transactions on Robotics and Automation}, v. 6, n. 3, p. 281--290, 1990.
+
+\bibitem{salisbury1982}
+SALISBURY, J. K.; CRAIG, J. J. Articulated hands: force control and kinematic issues. \textit{The International Journal of Robotics Research}, v. 1, n. 1, p. 4--17, 1982.
+
+\bibitem{yoshikawa1985}
+YOSHIKAWA, T. Manipulability of robotic mechanisms. \textit{The International Journal of Robotics Research}, v. 4, n. 2, p. 3--9, 1985.
+
+\end{thebibliography}
+
+\end{document}
