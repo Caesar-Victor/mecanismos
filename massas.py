@@ -17,7 +17,7 @@ E_ACO = 210e9          # Pa
 K_ACESS = 1.15         # acréscimo de 15% (parafusos, pinos, rolamentos, soldas)
 
 # --- escolhas de projeto (podem ser alteradas) ---
-PERFIL_MANIVELA = (40.0, 80.0, 2.0)   # metalon retangular: largura no plano x altura
+PERFIL_MANIVELA = (40.0, 80.0, 3.0)   # metalon retangular: largura no plano x altura
                                       # na direção do atuador x espessura
 LARGURA_PA = 100.0                    # distância entre as duas manivelas (mm)
 CHAPA_CURSOR = (150.0, 100.0, 8.0)    # c x l x e

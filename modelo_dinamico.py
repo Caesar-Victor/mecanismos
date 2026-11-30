@@ -17,11 +17,13 @@ Corpos considerados em cada cadeia i:
   manivelas   duas por paralelogramo, barras uniformes de densidade linear mu,
               que giram em torno de e_i (primeiro: comprimento a; segundo: b)
   plataforma  massa m_p, inclui o acoplador do segundo paralelogramo
-As massas são estimativas iniciais e serão atualizadas com o modelo CAD.
+As massas vêm de massas.py (perfis e chapas de mercado) e devem ser
+atualizadas com o modelo CAD.
 """
 from dataclasses import dataclass
 import numpy as np
 from modelo_cinematico import Params, E, plano, cinematica_inversa
+import massas
 
 G = 9.81
 
@@ -32,6 +34,11 @@ class ParamsDin:
     m_s: float = 2.5    # kg  cursor de cada atuador
     m_1: float = 0.8    # kg  elo L1 de cada cadeia
     mu: float = 1.2     # kg/m  densidade linear das manivelas
+
+
+def params_din_de_perfis(a_mm=300.0, b_mm=300.0, perfil=None, rho=massas.RHO_ACO) -> "ParamsDin":
+    r = massas.estimar(a_mm, b_mm, perfil, rho)
+    return ParamsDin(m_p=r["m_p"], m_s=r["m_s"], m_1=r["m_1"], mu=r["mu"])
 
 
 def params_em_metros(par: Params) -> Params:
@@ -115,13 +122,64 @@ def energia_cinetica(p, v, par, pd):
     return 0.5 * v @ matriz_massa(p, par, pd) @ v
 
 
+def mola_gas(F1, progressao=1.35, curso=0.15, atrito=60.0):
+    """Mola a gás (tipo empurrar) sobre o atuador Z, com dados típicos de catálogo.
+
+    F1: força com a haste estendida (N); progressao = F2/F1 com a haste comprimida;
+    atrito: força de atrito FR entre as curvas de compressão e extensão (N).
+    A plataforma em z = 0 comprime a mola (força F2) e em z = curso a estende (F1).
+    Devolve p, sinal -> força para cima (N), com sinal = -1, 0, +1 somando
+    sinal * FR/2 (envoltória do atrito).
+    """
+    return lambda p, sinal=0: (F1 * (1.0 + (progressao - 1.0) * (1.0 - p[2] / curso))
+                               + sinal * atrito / 2.0)
+
+
+def gravidade_media_z(par, pd):
+    """Média de dV/dz na grade do volume de usinagem (carga estática do atuador Z)."""
+    xs, ys, zs = np.linspace(0, .3, 7), np.linspace(0, .3, 7), np.linspace(0, .15, 5)
+    vals = []
+    for x in xs:
+        for y in ys:
+            for z in zs:
+                p = np.array([x, y, z])
+                if cinematica_inversa(p, par)[4]:
+                    vals.append(_grad(lambda q: energia_potencial(q, par, pd), p)[2])
+    return float(np.mean(vals)), float(np.min(vals)), float(np.max(vals))
+
+
+def dimensionar(par, pd, a_max=5.0, v_av=5.0 / 60.0, mola=None):
+    """Pior caso (sem corte) por atuador em grade de pontos do volume de usinagem.
+
+    mola: função p -> força (N) para cima sobre o atuador Z (mola a gás), ou None.
+    """
+    xs, ys, zs = np.linspace(0, .3, 7), np.linspace(0, .3, 7), np.linspace(0, .15, 5)
+    pior_in, pior_g, pior_tot = np.zeros(3), np.zeros(3), np.zeros(3)
+    for x in xs:
+        for y in ys:
+            for z in zs:
+                p = np.array([x, y, z])
+                if not cinematica_inversa(p, par)[4]:
+                    continue
+                for sf in ((-1, +1) if mola else (0,)):
+                    fm = np.array([0.0, 0.0, mola(p, sf) if mola else 0.0])
+                    for k in range(3):
+                        for sgn in (+1, -1):
+                            e = np.zeros(3); e[k] = sgn
+                            F, M, gV = forca_atuadores(p, v_av * e, a_max * e, fm, par, pd)
+                            pior_tot = np.maximum(pior_tot, np.abs(F))
+                            pior_g = np.maximum(pior_g, np.abs(gV - fm))
+                            pior_in = np.maximum(pior_in, np.abs(F - gV + fm))
+    return pior_in, pior_g, pior_tot
+
+
 if __name__ == "__main__":
     par = params_em_metros(Params())
-    pd = ParamsDin()
+    pd = params_din_de_perfis()
     a_max, v_av, F_c = 5.0, 5.0 / 60.0, 200.0   # m/s2, m/s, N (especificações)
 
     # --- Teste 1: só a plataforma tem massa -> F = m_p (a - g) - f_ext (eq. din.)
-    pd0 = ParamsDin(m_p=3.0, m_s=0.0, m_1=0.0, mu=0.0)
+    pd0 = ParamsDin(m_p=pd.m_p, m_s=0.0, m_1=0.0, mu=0.0)
     p0 = np.array([0.15, 0.15, 0.075])
     acc = np.array([2.0, -1.0, 3.0]); fe = np.array([10.0, 20.0, -5.0])
     F, _, _ = forca_atuadores(p0, [0.05, 0.02, -0.03], acc, fe, par, pd0)
@@ -145,35 +203,38 @@ if __name__ == "__main__":
           f"{np.abs(dE[5:-5] - pot[5:-5]).max():.2e} W "
           f"(potência máx. = {np.abs(pot).max():.1f} W)")
 
-    # --- Dimensionamento: pior caso em grade de pontos do volume de usinagem
-    xs, ys, zs = np.linspace(0, .3, 7), np.linspace(0, .3, 7), np.linspace(0, .15, 5)
-    pior_in = np.zeros(3)      # |inercial + velocidade|
-    pior_g = np.zeros(3)       # |gravidade|
-    pior_tot = np.zeros(3)     # |inercial + gravidade|
-    for x in xs:
-        for y in ys:
-            for z in zs:
-                p = np.array([x, y, z])
-                if not cinematica_inversa(p, par)[4]:
-                    continue
-                for k in range(3):
-                    for sgn in (+1, -1):
-                        e = np.zeros(3); e[k] = sgn
-                        F, M, gV = forca_atuadores(p, v_av * e, a_max * e, np.zeros(3), par, pd)
-                        pior_tot = np.maximum(pior_tot, np.abs(F))
-                        pior_g = np.maximum(pior_g, np.abs(gV))
-                        pior_in = np.maximum(pior_in, np.abs(F - gV))
-    print("\nPior caso por atuador (X, Y, Z):")
-    print("  inercial      :", np.round(pior_in, 1), "N")
-    print("  gravidade     :", np.round(pior_g, 1), "N")
-    print("  inercial+grav.:", np.round(pior_tot, 1), "N")
-    F_tot = pior_tot + F_c
-    print("  + corte 200 N :", np.round(F_tot, 1), "N")
+    # --- Mola a gás no atuador Z: força nominal = média da carga gravitacional
+    gm, gmin, gmax = gravidade_media_z(par, pd)
+    prog = 1.35                              # F2/F1 típico de catálogo
+    F_1 = round(gm / (1.0 + (prog - 1.0) / 2.0) / 10.0) * 10.0
+    print(f"\nCarga gravitacional em Z: média {gm:.1f} N (mín. {gmin:.1f}, máx. {gmax:.1f})")
+    print(f"Mola a gás: F1 = {F_1:.0f} N, F2 = {F_1 * prog:.0f} N, atrito FR = 60 N")
+    mola = mola_gas(F_1, progressao=prog)
 
-    # --- Fuso de esferas: passo 10 mm, rendimento 0,9, coeficiente 2
-    passo, eta, cs = 0.010, 0.9, 2.0
+    # --- Dimensionamento: pior caso em grade de pontos do volume de usinagem
+    for rotulo, m_ in (("sem mola", None), ("com mola", mola)):
+        pior_in, pior_g, pior_tot = dimensionar(par, pd, a_max, v_av, mola=m_)
+        print(f"\nPior caso por atuador (X, Y, Z), {rotulo}:")
+        print("  inercial      :", np.round(pior_in, 1), "N")
+        print("  gravidade     :", np.round(pior_g, 1), "N")
+        print("  inercial+grav.:", np.round(pior_tot, 1), "N")
+        print("  + corte 200 N :", np.round(pior_tot + F_c, 1), "N")
+
+    # --- Fuso de esferas: passo 10 mm, rendimento 0,9, coeficiente 1,5
+    pior_in, pior_g, pior_tot = dimensionar(par, pd, a_max, v_av, mola=mola)
+    F_tot = pior_tot + F_c
+    passo, eta, cs = 0.010, 0.9, 1.5
     T = cs * F_tot * passo / (2 * np.pi * eta)
     n = v_av / passo * 60
+    disp = np.array([1.5, 1.5, 4.25])        # N.m disponíveis a 500 rpm: NEMA 23 (X, Y), NEMA 34 (Z)
     print(f"\nTorque no motor (coef. {cs}): {np.round(T, 2)} N.m")
+    print(f"Utilização do torque disponível (NEMA 23, NEMA 23, NEMA 34): {np.round(100 * T / disp, 0)} %")
     print(f"Rotação no avanço de trabalho: {n:.0f} rpm")
     print(f"Potência no avanço (F_tot.v)  : {np.round(F_tot * v_av, 1)} W")
+
+    # --- Massa efetiva e inércia refletida no motor (centro do volume)
+    Mc = matriz_massa(np.array([0.15, 0.15, 0.075]), par, pd)
+    m_ef = np.diag(Mc)
+    J_ref = m_ef * (passo / (2 * np.pi))**2          # kg.m2 refletida no eixo do motor
+    print(f"\nMassa efetiva (diag. de M, centro): {np.round(m_ef, 2)} kg")
+    print(f"Inércia refletida no motor        : {np.round(J_ref * 1e4, 3)} kg.cm2")

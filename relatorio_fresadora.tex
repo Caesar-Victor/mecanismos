@@ -671,7 +671,203 @@ A matriz $\mathbf{A}_i$ torna-se singular quando $\sin\gamma_i=0$, isto é, quan
 
 \paragraph{Configurações.} Cada cadeia admite duas configurações de cotovelo ($\sigma_i=\pm1$), o que dá oito combinações possíveis para as mesmas posições da plataforma. A mudança de configuração exige passar por $\gamma_i=0$ ou $\gamma_i=\pi$, onde a cadeia é singular, de modo que $\sigma_i$ é mantido constante em todo o espaço de trabalho.
 
-\paragraph{Verificação numérica.} O modelo foi implementado em Python e verificado em pontos do volume de usinagem, com parâmetros geométricos iniciais. A cinemática direta recupera a posição da plataforma a partir das coordenadas obtidas pela inversa, o resíduo das equações de fechamento é da ordem de $10^{-13}$ mm, e o jacobiano calculado por diferenças finitas coincide com a identidade, com diferença da ordem de $10^{-10}$.
+\subsection{Verificação numérica do modelo cinemático}
+\label{sec:verif-cin}
+
+O modelo foi implementado em Python. O programa define os parâmetros geométricos, resolve a cinemática inversa pelas equações~\eqref{eq:inv}--\eqref{eq:phi} e a direta pela equação~\eqref{eq:dir}, calcula o resíduo da equação de fechamento~\eqref{eq:fech} ao substituir os ângulos obtidos, estima o jacobiano por diferenças finitas centrais da cinemática inversa e avalia o índice $|\sin\gamma_i|$ das cadeias passivas. Os testes são feitos em 2000 pontos sorteados uniformemente no volume de usinagem de $300\times300\times150$ mm, com os parâmetros geométricos iniciais da Tabela~\ref{tab:ini}.
+
+\begin{table}[ht]
+\centering
+\caption{Parâmetros geométricos iniciais usados na verificação.}
+\label{tab:ini}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Parâmetro} & \textbf{Valor} \\
+\midrule
+Comprimento dos braços $a=b$ & 300 mm \\
+\linhafina
+Posição dos trilhos $\mathbf{c}_1,\mathbf{c}_2,\mathbf{c}_3$ & $(0,-150,75)$, $(-150,0,75)$, $(-150,150,0)$ mm \\
+\linhafina
+Fixações na plataforma $\mathbf{d}_i$ & nulas \\
+\linhafina
+Cursos dos atuadores $X$, $Y$, $Z$ & 300, 300 e 150 mm \\
+\linhafina
+Configurações do cotovelo $\sigma_i$ & $+1$ nas três cadeias \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os resultados estão na Tabela~\ref{tab:res-cin}.
+
+\begin{table}[ht]
+\centering
+\caption{Resultados da verificação numérica do modelo cinemático.}
+\label{tab:res-cin}
+\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Grandeza} & \textbf{Resultado} \\
+\midrule
+Pontos viáveis no volume de usinagem & 2000 de 2000 \\
+\linhafina
+Erro máximo da cinemática direta & 0 mm \\
+\linhafina
+Erro máximo da equação de fechamento & $2{,}17\times10^{-13}$ mm \\
+\linhafina
+Desvio máximo de $\mathbf{J}$ em relação a $\mathbf{I}$ & $2{,}51\times10^{-10}$ \\
+\linhafina
+Menor valor de $|\sin\gamma_i|$ nas cadeias passivas & $0{,}485$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A viabilidade da arquitetura para o volume de usinagem decorre destes resultados. Todos os pontos testados são alcançáveis, o que mostra que, com braços de 300 mm e trilhos recuados 150 mm do centro, a região anular de cada cadeia cobre o volume e os cursos dos atuadores são suficientes. O resíduo da equação de fechamento, da ordem da precisão numérica, indica que as soluções da cinemática inversa satisfazem as três cadeias simultaneamente, e o erro nulo da cinemática direta confirma a unicidade da relação entre atuadores e plataforma. O desvio do jacobiano numérico em relação à identidade, da ordem do erro de diferenciação, confirma $\mathbf{J}=\mathbf{I}$ obtido analiticamente: os atuadores são desacoplados e não há singularidade associada a eles. Por fim, $|\sin\gamma_i|\geq0{,}485$ implica $\gamma_i$ entre $29^\circ$ e $151^\circ$ em todo o volume, de modo que os braços passivos permanecem afastados das posições estendida e dobrada, que são as singularidades do mecanismo.
+
+\subsection{Modelo dinâmico}
+\label{sec:dinamico}
+
+O modelo dinâmico fornece as forças dos atuadores necessárias para realizar um movimento da plataforma sob a ação da gravidade e da força de corte. Como $\mathbf{J}=\mathbf{I}$, a força generalizada associada a $s_i$ é a própria força $F_i$ do atuador $i$, e as equações de Lagrange, com coordenadas generalizadas $\mathbf{q}=\mathbf{p}+\text{constante}$, resultam em
+\begin{equation}
+  \mathbf{F} = \mathbf{M}(\mathbf{p})\,\ddot{\mathbf{p}} + \mathbf{h}(\mathbf{p},\dot{\mathbf{p}}) + \nabla V(\mathbf{p}) - \mathbf{f}_c,
+  \label{eq:lag}
+\end{equation}
+em que $\mathbf{F}=[F_1,F_2,F_3]^T$, $\mathbf{M}$ é a matriz de massa, $V$ é a energia potencial gravitacional, $\mathbf{f}_c$ é a força de corte sobre a ferramenta e
+\begin{equation}
+  h_k = \sum_{l}\dot{M}_{kl}\,\dot p_l - \tfrac12\,\dot{\mathbf{p}}^T\,\frac{\partial\mathbf{M}}{\partial p_k}\,\dot{\mathbf{p}},
+  \label{eq:h}
+\end{equation}
+reúne os termos de velocidade.
+
+\paragraph{Corpos considerados.} Em cada cadeia $i$ consideram-se o cursor do atuador (massa $m_s$, velocidade $\dot p_i\mathbf{e}_i$), o elo intermediário $L_1$ (massa $m_1$, na extremidade do primeiro braço) e as quatro manivelas dos dois paralelogramos, modeladas como barras uniformes de densidade linear $\mu$ que giram em torno de $\mathbf{e}_i$, duas de comprimento $a$ e duas de comprimento $b$. A densidade linear $\mu$ é calculada pela área da parede do metalon, isto é, pela seção oca, e a inércia da seção transversal em torno do eixo da própria barra é desprezada, o que introduz erro inferior a 2\% nas inércias das manivelas de 300 mm. A plataforma tem massa $m_p$, que inclui o acoplador do segundo paralelogramo. Desprezam-se o atrito, a flexibilidade dos elos e a inércia rotacional do fuso. As massas são estimadas a partir de chapas e perfis comerciais (Seção~\ref{sec:motor-perfil}).
+
+\paragraph{Energia cinética.} As velocidades dos corpos seguem de $\dot{\mathbf{p}}$ pelas velocidades dos braços da equação~\eqref{eq:passivo}: $[\dot\varphi_i,\dot\psi_i]^T=\mathbf{A}_i^{-1}\dot{\mathbf{r}}_i$, isto é, $\dot\varphi_i=\mathbf{g}_{\varphi,i}^T\dot{\mathbf{p}}$ e $\dot\psi_i=\mathbf{g}_{\psi,i}^T\dot{\mathbf{p}}$, com $\mathbf{g}_{\varphi,i}$ e $\mathbf{g}_{\psi,i}$ de componentes nulas em $\mathbf{e}_i$ e iguais às linhas de $\mathbf{A}_i^{-1}$ nas direções $\mathbf{e}_{i+1}$ e $\mathbf{e}_{i+2}$. Com $\mathbf{t}_{\varphi,i}=-\sin\varphi_i\,\mathbf{e}_{i+1}+\cos\varphi_i\,\mathbf{e}_{i+2}$ e $\mathbf{t}_{\psi,i}$ análogo, as matrizes que relacionam $\dot{\mathbf{p}}$ às velocidades dos corpos são
+\begin{align}
+  \mathbf{J}_{s,i} &= \mathbf{e}_i\mathbf{e}_i^T, \qquad \mathbf{J}_{1,i}=\mathbf{J}_{s,i}+a\,\mathbf{t}_{\varphi,i}\mathbf{g}_{\varphi,i}^T, \\
+  \mathbf{J}_{c1,i} &= \mathbf{J}_{s,i}+\tfrac{a}{2}\,\mathbf{t}_{\varphi,i}\mathbf{g}_{\varphi,i}^T, \qquad \mathbf{J}_{c2,i}=\mathbf{J}_{1,i}+\tfrac{b}{2}\,\mathbf{t}_{\psi,i}\mathbf{g}_{\psi,i}^T,
+\end{align}
+para o cursor, o elo $L_1$ e os centros de massa das manivelas do primeiro e do segundo paralelogramo, respectivamente. A matriz de massa, com $T=\tfrac12\dot{\mathbf{p}}^T\mathbf{M}\dot{\mathbf{p}}$, é
+\begin{equation}
+  \mathbf{M} = m_p\mathbf{I} + \sum_{i=1}^{3}\Big( m_s\mathbf{J}_{s,i}^T\mathbf{J}_{s,i} + m_1\mathbf{J}_{1,i}^T\mathbf{J}_{1,i} + 2\mu a\,\mathbf{J}_{c1,i}^T\mathbf{J}_{c1,i} + 2\mu b\,\mathbf{J}_{c2,i}^T\mathbf{J}_{c2,i} + \tfrac{\mu a^3}{6}\,\mathbf{g}_{\varphi,i}\mathbf{g}_{\varphi,i}^T + \tfrac{\mu b^3}{6}\,\mathbf{g}_{\psi,i}\mathbf{g}_{\psi,i}^T\Big).
+  \label{eq:M}
+\end{equation}
+Os dois últimos termos são as parcelas rotacionais das manivelas em torno de seus centros de massa. A energia potencial é $V=g\sum_j m_j z_j$, com $z_j$ a altura do centro de massa de cada corpo, obtida da geometria da cadeia, e o gradiente de $V$ e as derivadas de $\mathbf{M}$ em relação a $\mathbf{p}$ são calculados numericamente.
+
+Se as massas das cadeias forem nulas, a equação~\eqref{eq:lag} reduz-se à equação~\eqref{eq:din} com $\mathbf{J}=\mathbf{I}$.
+
+\paragraph{Verificação.} O modelo foi verificado por dois testes. No primeiro, com massa apenas na plataforma, a equação~\eqref{eq:lag} reproduz a equação~\eqref{eq:din} com erro de $3{,}6\times10^{-11}$ N. No segundo, ao longo de uma trajetória senoidal tridimensional de 2 s, a potência $(\mathbf{F}+\mathbf{f}_c)^T\dot{\mathbf{p}}$ coincide com a derivada temporal da energia total $T+V$, com diferença máxima de $2{,}1\times10^{-4}$ W para uma potência máxima de 56,5 W, o que verifica a consistência dos termos de velocidade~\eqref{eq:h}.
+
+\subsection{Casos de carga}
+\label{sec:casos}
+
+As forças dos atuadores são avaliadas no pior caso das especificações: aceleração de 5 m/s$^2$ ao longo de cada eixo, nos dois sentidos, com velocidade de avanço de 5 m/min, em uma grade de $7\times7\times5$ pontos do volume de usinagem. A força de corte de 200 N é aplicada na direção do atuador e somada à pior combinação das demais cargas. No eixo $Z$ considera-se também a mola a gás de compensação descrita na Seção~\ref{sec:motor-perfil}.
+
+\subsection{Seleção do motor e do perfil das manivelas}
+\label{sec:motor-perfil}
+
+\paragraph{Massas.} As massas são estimadas a partir de chapas e perfis comerciais de aço, de densidade 7850 kg/m$^3$. A massa de cada peça fabricada é o produto do volume pela densidade, acrescida de 15\% para parafusos, pinos, rolamentos e soldas. Os componentes comerciais (blocos de guia linear, castanha do fuso e conjunto do fuso de usinagem) entram com massas estimadas, a confirmar em catálogo. As manivelas e os acopladores são de um mesmo perfil de metalon, de massa por metro $\mu$ (com o acréscimo).
+
+\paragraph{Motor.} Adotam-se motores de passo híbridos de mercado, em malha fechada para evitar perda de passos sob a força de corte, acoplados a fusos de esferas de passo 10 mm e rendimento 0,9. As classes consideradas são NEMA 23, de torque de retenção típico de 3,0 N$\cdot$m, para os eixos $X$ e $Y$, e NEMA 34, de 8,5 N$\cdot$m, para o eixo $Z$, que é o mais carregado. Como o torque de um motor de passo diminui com a rotação, considera-se disponível, na rotação de trabalho de 500 rpm, metade do torque de retenção: 1,50 N$\cdot$m e 4,25 N$\cdot$m, respectivamente. Esses valores são típicos de catálogo e devem ser confirmados nas curvas de torque por velocidade do motor e do driver.
+
+\paragraph{Mola a gás.} O peso suportado pelo atuador $Z$ é compensado por uma mola a gás de empurrar, de fabricante, escolhida a partir de dados de catálogo. As molas a gás industriais de haste de 8 mm de diâmetro são oferecidas com cursos de até 250 mm e forças $F_1$, medidas com a haste estendida, de 80 a 800 N \cite{suspa2026,stabilus}. A força cresce ao longo da compressão, e a razão $F_2/F_1$, entre a força com a haste comprimida e com a haste estendida, é de 1,35 para essa classe \cite{stabilus}, com progressão de 20\% a 67\% conforme o tamanho e o curso \cite{ace}. Há ainda uma força de atrito $F_R$ entre os sentidos de compressão e de extensão, de até 60 N \cite{stabilus}. Adotam-se, de forma conservadora para o curso de 150 mm, $F_2/F_1=1{,}35$ e $F_R=60$ N. A carga gravitacional do eixo $Z$ varia de 204,5 a 254,2 N no volume de usinagem, com média de 229,4 N, e a mola é escolhida para que sua força média coincida com essa média: $F_1=200$ N e $F_2=270$ N, o que dá 235 N no meio do curso. O atrito é incluído como variação de $\pm F_R/2$ na força da mola. A mola reduz a força máxima do atuador $Z$ e, em caso de falta de energia, a queda da plataforma, e o motor do eixo $Z$ deve ter freio. O tipo e o fabricante definitivos dependem da disponibilidade local e devem ser confirmados no catálogo vigente.
+
+\paragraph{Critério.} Para cada perfil, o torque exigido do motor é $T = C_s\,F\,\ell/(2\pi\eta)$, com $F$ a força máxima do atuador com o corte de 200 N, $\ell$ o passo e $\eta$ o rendimento do fuso, e $C_s=1{,}5$ o coeficiente de segurança. Esse valor é usual em máquinas de pequeno porte, pois as cargas já são de pior caso (aceleração máxima simultânea à força de corte) e o torque disponível já é reduzido pela rotação de trabalho. Seleciona-se, entre perfis de metalon de aço de mercado, o de maior rigidez à flexão $EI$ para o qual a utilização do torque disponível não ultrapasse 70\% em nenhum eixo, de modo que os motores não sejam forçados, e que mantenha ligações articuladas simples. A flexão é considerada na direção do atuador, e os perfis retangulares são orientados com a maior dimensão nessa direção. A Tabela~\ref{tab:perfis-motor} compara os perfis candidatos.
+
+\begin{table}[ht]
+\centering
+\caption{Perfis candidatos para as manivelas: rigidez à flexão, massa da plataforma, torques exigidos e utilização do torque disponível (NEMA 23 em $X$ e $Y$, NEMA 34 em $Z$, com mola a gás).}
+\label{tab:perfis-motor}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Perfil (mm)} & \textbf{$EI$ (N$\cdot$m$^2$)} & \textbf{$m_p$ (kg)} & \textbf{$T_{X,Y}$ (N$\cdot$m)} & \textbf{$T_Z$ (N$\cdot$m)} & \textbf{NEMA 23} & \textbf{NEMA 34} \\
+\midrule
+Aço 30x30x1,5 & 4\,875 & 3,49 & 0,75 & 0,88 & 50\% & 21\% \\
+\linhafina
+Aço 40x40x2,0 & 15\,407 & 3,85 & 0,82 & 0,97 & 54\% & 23\% \\
+\linhafina
+Aço 30x60x2,0 & 33\,495 & 3,96 & 0,84 & 1,00 & 56\% & 23\% \\
+\linhafina
+Aço 40x80x2,0 & 81\,845 & 4,28 & 0,90 & 1,06 & 60\% & 25\% \\
+\linhafina
+Aço 40x80x3,0 & 117\,292 & 4,88 & 1,02 & 1,22 & 68\% & 29\% \\
+\linhafina
+Aço 50x100x3,0 & 235\,450 & 5,36 & 1,11 & 1,32 & 74\% & 31\% \\
+\linhafina
+Aço 60x120x3,0 & 414\,341 & 5,85 & 1,21 & 1,44 & 81\% & 34\% \\
+\linhafina
+Al 40x80x2,0 & 27\,282 & 3,46 & 0,74 & 0,87 & 49\% & 21\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Decisão.} Adotam-se motores NEMA 23 nos eixos $X$ e $Y$, motor NEMA 34 com freio no eixo $Z$, e o perfil retangular de aço $40\times80\times3{,}0$ mm, com a dimensão de 80 mm na direção do atuador. Esse perfil tem $EI$ 24 vezes maior que o do perfil quadrado $30\times30\times1{,}5$ mm ($117\,292$ contra $4\,875$ N$\cdot$m$^2$) e utiliza 68\% do torque dos motores NEMA 23, abaixo do limite de 70\%. O perfil $50\times100\times3{,}0$ mm teria rigidez ainda maior, mas ultrapassa o limite (74\%) e exige ligações articuladas de maior porte. O motor NEMA 34 no eixo $Z$ é necessário, pois com um NEMA 23 a utilização seria de 81\%. O perfil de alumínio de mesma seção que o de aço $40\times80\times2{,}0$ mm teria cerca de um terço da rigidez. Em relação ao perfil quadrado inicial, o acréscimo é de cerca de 14 kg de aço nas 12 manivelas, com o mesmo material e os mesmos processos de corte, furação e solda.
+
+\subsection{Dimensionamento dos atuadores}
+\label{sec:dimensionamento}
+
+Com o perfil $40\times80\times3{,}0$ mm, de $5{,}369$ kg/m, resulta $\mu=6{,}174$ kg/m, e as massas dos corpos do modelo dinâmico são as da Tabela~\ref{tab:massas}.
+
+\begin{table}[ht]
+\centering
+\caption{Massas estimadas dos corpos do modelo dinâmico. Os totais são calculados antes do arredondamento.}
+\label{tab:massas}
+\small
+\begin{tabular}{@{}llc@{}}
+\toprule
+\textbf{Corpo} & \textbf{Componente} & \textbf{Massa (kg)} \\
+\midrule
+Cursor & chapa de aço $150\times100\times8$ mm & 1,08 \\
+\linhafina
+ & dois blocos de guia linear (estimado) & 0,80 \\
+\linhafina
+ & castanha do fuso e suporte (estimado) & 0,50 \\
+\linhafina
+\textbf{Cursor ($m_s$)} & & \textbf{2,38} \\
+\linhafina
+\textbf{Elo $L_1$ ($m_1$)} & chapa de aço $120\times100\times6$ mm & \textbf{0,65} \\
+\linhafina
+Plataforma & chapa de aço $150\times150\times8$ mm & 1,62 \\
+\linhafina
+ & três acopladores, metalon $40\times80\times3{,}0$ mm, de 100 mm & 1,85 \\
+\linhafina
+ & alojamento do fuso, tubo $\varnothing50\times3$ mm, de 150 mm & 0,60 \\
+\linhafina
+ & conjunto do fuso: rotor, mandril e ferramenta (estimado) & 0,80 \\
+\linhafina
+\textbf{Plataforma ($m_p$)} & & \textbf{4,88} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A Tabela~\ref{tab:forcas} apresenta as forças máximas por atuador nos casos de carga da Seção~\ref{sec:casos}, com a mola a gás de $F_1=200$ N no eixo $Z$.
+
+\begin{table}[ht]
+\centering
+\caption{Forças máximas nos atuadores (N), com mola a gás no eixo $Z$. Os máximos de cada coluna são independentes.}
+\label{tab:forcas}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Parcela} & \textbf{$X$} & \textbf{$Y$} & \textbf{$Z$} \\
+\midrule
+Inercial e de velocidade & 159,4 & 170,0 & 219,9 \\
+\linhafina
+Gravitacional (residual no eixo $Z$) & 24,2 & 24,2 & 95,5 \\
+\linhafina
+Inercial mais gravitacional & 168,3 & 183,6 & 258,8 \\
+\linhafina
+Com força de corte de 200 N & 368,3 & 383,6 & 458,8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O atuador $Z$ continua sendo o mais solicitado, pois suporta a parcela gravitacional residual, além da componente vertical do corte. Sem a mola, a força máxima nesse atuador seria de 649,3 N, contra 458,8 N com ela, o que representa uma redução de 29\%.
+
+Com o fuso de esferas de passo 10 mm, rendimento 0,9 e coeficiente de segurança 1,5, o torque de cada motor é 0,98, 1,02 e 1,22 N$\cdot$m para os atuadores $X$, $Y$ e $Z$, o que corresponde a 65\%, 68\% e 29\% do torque disponível dos motores NEMA 23 (1,50 N$\cdot$m) e NEMA 34 (4,25 N$\cdot$m). No avanço de trabalho de 5 m/min, a rotação do fuso é de 500 rpm, e a potência mecânica de cada atuador, de 30,7, 32,0 e 38,2 W.
+
+As massas efetivas ao longo de cada eixo, no centro do volume, são de 21,1, 23,2 e 25,3 kg, o que corresponde a uma inércia refletida no eixo do motor de 0,54, 0,59 e 0,64 kg$\cdot$cm$^2$. Frente à inércia do rotor de um NEMA 23, da ordem de 0,5 kg$\cdot$cm$^2$, e de um NEMA 34, da ordem de 2 kg$\cdot$cm$^2$ (valores típicos, a confirmar em catálogo), as relações entre as inércias são de cerca de 1 nos eixos $X$ e $Y$ e de 0,3 no eixo $Z$, abaixo dos valores usuais de projeto para motores de passo em malha fechada. Os resultados mostram que a atuação é viável com motores de passo e fusos de esferas de mercado.
 
 %------------------------------------------------------------
 \begin{thebibliography}{9}
@@ -705,6 +901,15 @@ SALISBURY, J. K.; CRAIG, J. J. Articulated hands: force control and kinematic is
 
 \bibitem{yoshikawa1985}
 YOSHIKAWA, T. Manipulability of robotic mechanisms. \textit{The International Journal of Robotics Research}, v. 4, n. 2, p. 3--9, 1985.
+
+\bibitem{suspa2026}
+SUSPA. \textit{Gas struts}. Disponível em: \url{https://suspa.com/uk/products/gas-struts}. Acesso em: 29 nov. 2026.
+
+\bibitem{stabilus}
+STABILUS. \textit{Gas springs and dampers for vehicle engineering}. Catálogo do fabricante. Disponível em: \url{https://www.scribd.com/document/561317320/stabilus}. Acesso em: 29 nov. 2026.
+
+\bibitem{ace}
+ACE STOSSDÄMPFER GMBH. \textit{Gas springs (push type)}. Catálogo do fabricante. Langenfeld, [s.d.]. Disponível em: \url{https://cdn.shopify.com/s/files/1/1148/4670/files/Ace_-_Gas_Spring.pdf}. Acesso em: 29 nov. 2026.
 
 \end{thebibliography}
 
