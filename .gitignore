@@ -1,3 +1,5 @@
 /.latex-workshop
-/.vscode
+/.vscode/*
+!/.vscode/settings.json
 /__pycache__
+*.pdf
