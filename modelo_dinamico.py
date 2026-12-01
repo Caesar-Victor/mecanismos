@@ -174,8 +174,10 @@ def dimensionar(par, pd, a_max=5.0, v_av=5.0 / 60.0, mola=None):
 
 
 if __name__ == "__main__":
-    par = params_em_metros(Params())
-    pd = params_din_de_perfis()
+    from espaco_trabalho import parametros_projeto
+    pg = parametros_projeto()                 # geometria final (mm)
+    par = params_em_metros(pg)
+    pd = params_din_de_perfis(pg.a, pg.b)
     a_max, v_av, F_c = 5.0, 5.0 / 60.0, 200.0   # m/s2, m/s, N (especificações)
 
     # --- Teste 1: só a plataforma tem massa -> F = m_p (a - g) - f_ext (eq. din.)
