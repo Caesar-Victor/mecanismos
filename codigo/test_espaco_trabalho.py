@@ -1,0 +1,53 @@
+import math
+import unittest
+
+import numpy as np
+
+from espaco_trabalho import (
+    _segmento_intersecta_caixa,
+    diagnosticar_interferencias,
+    parametros_projeto,
+)
+
+
+class TestDiagnosticoInterferencias(unittest.TestCase):
+    def test_segmento_intersecta_caixa(self):
+        caixa = ((-0.5, 0.5), (-0.5, 0.5), (-0.5, 0.5))
+        self.assertTrue(_segmento_intersecta_caixa(
+            np.array([-1.0, 0.0, 0.0]), np.array([1.0, 0.0, 0.0]), caixa
+        ))
+        self.assertFalse(_segmento_intersecta_caixa(
+            np.array([-1.0, 2.0, 0.0]), np.array([1.0, 2.0, 0.0]), caixa
+        ))
+        self.assertTrue(_segmento_intersecta_caixa(
+            np.array([-1.0, 0.5, 0.0]), np.array([1.0, 0.5, 0.0]), caixa
+        ))
+
+    def test_ramo_altera_folga_da_guia_3(self):
+        caixa_peca = ((40.0, 220.0), (80.0, 200.0), (100.0, 150.0))
+        raio_perfil = math.hypot(40.0, 80.0) / 2
+        p = np.array([60.0, 100.0, 150.0])
+        resultados = {}
+        for sigma1 in (1, -1):
+            par = parametros_projeto()
+            par.sigma = np.array([sigma1, 1, 1])
+            resultados[sigma1] = diagnosticar_interferencias(
+                p, par, caixa_peca, raio_perfil=raio_perfil
+            )
+
+        self.assertFalse(resultados[1][1])
+        self.assertTrue(resultados[-1][1])
+        self.assertLess(resultados[-1][2], raio_perfil)
+
+    def test_rejeita_caixa_com_limites_invertidos(self):
+        par = parametros_projeto()
+        with self.assertRaises(ValueError):
+            diagnosticar_interferencias(
+                np.array([150.0, 150.0, 75.0]),
+                par,
+                ((1.0, 0.0), (0.0, 1.0), (0.0, 1.0)),
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

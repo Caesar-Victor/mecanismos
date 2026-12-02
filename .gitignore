@@ -1,6 +1,6 @@
 /.latex-workshop
 /.vscode/*
 !/.vscode/settings.json
-/__pycache__
+__pycache__/
 *.pdf
 *.synctex.gz

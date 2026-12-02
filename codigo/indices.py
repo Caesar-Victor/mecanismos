@@ -23,6 +23,8 @@ Modelo de rigidez (limite superior da rigidez real):
     e os momentos sobre a plataforma.
 Dimensões em mm; rigidezes em N/um.
 """
+from pathlib import Path
+
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -35,6 +37,7 @@ from modelo_cinematico import cinematica_inversa, jacobiano_numerico
 G_ACO = 80e9            # Pa
 K_ATUADOR = 25e6        # N/m (25 N/um): fuso, castanha e mancais (estimado)
 F_C = 200.0             # N, força de corte de projeto
+IMAGENS_DIR = Path(__file__).resolve().parent.parent / "imagens"
 
 
 def propriedades_perfil(perfil=None):
@@ -133,6 +136,6 @@ if __name__ == "__main__":
     eixos[1, 0].set_ylabel("$y$ (mm)")
     fig.colorbar(im1, ax=eixos[0, :], shrink=0.85, label=r"deslocamento sob 200 N ($\mu$m)")
     fig.colorbar(im2, ax=eixos[1, :], shrink=0.85, label=r"$\min_i|\sin\gamma_i|$")
-    fig.savefig("fig_indices.pdf", bbox_inches="tight")
-    fig.savefig("fig_indices.png", dpi=200, bbox_inches="tight")
-    print("figura salva: fig_indices.pdf / .png")
+    IMAGENS_DIR.mkdir(parents=True, exist_ok=True)
+    fig.savefig(IMAGENS_DIR / "fig_indices.png", dpi=200, bbox_inches="tight")
+    print(f"imagem PNG salva em {IMAGENS_DIR}: fig_indices.png")

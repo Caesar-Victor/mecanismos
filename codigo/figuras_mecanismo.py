@@ -8,6 +8,8 @@ Figuras do mecanismo 3-P_PaPa (PMR 5245):
 Usa as dimensões de espaco_trabalho.parametros_projeto() e os modelos
 cinemático e dinâmico (mesma pasta).
 """
+from pathlib import Path
+
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -22,6 +24,12 @@ from modelo_dinamico import (params_em_metros, params_din_de_perfis, forca_atuad
 
 W_PA = 100.0   # mm, distância entre as manivelas de cada paralelogramo
 COR = ["#c0392b", "#1f77b4", "#2e8b57"]   # cadeias X, Y, Z
+IMAGENS_DIR = Path(__file__).resolve().parent.parent / "imagens"
+
+
+def _salvar_png(fig, nome):
+    IMAGENS_DIR.mkdir(parents=True, exist_ok=True)
+    fig.savefig(IMAGENS_DIR / f"{nome}.png", dpi=200)
 
 
 def _barras(ax, A, C, n, cor, lw=2.0):
@@ -75,7 +83,7 @@ def figura_maquina(par, p, nome="fig_maquina"):
     ax.legend([Line2D([0], [0], color=c, lw=2) for c in COR] + [Line2D([0], [0], color="0.45", lw=5)],
               ["cadeia $X$", "cadeia $Y$", "cadeia $Z$", "trilhos"], loc="upper left", fontsize=8)
     fig.tight_layout()
-    fig.savefig(nome + ".pdf"); fig.savefig(nome + ".png", dpi=200)
+    _salvar_png(fig, nome)
     plt.close(fig)
 
 
@@ -138,7 +146,7 @@ def figura_pecas(par, nome="fig_pecas"):
     for ax in eixos.ravel():
         ax.set_aspect("equal"); ax.axis("off")
     fig.tight_layout()
-    fig.savefig(nome + ".pdf"); fig.savefig(nome + ".png", dpi=200)
+    _salvar_png(fig, nome)
     plt.close(fig)
 
 
@@ -220,7 +228,7 @@ def figura_trajeto(par, nome="fig_trajeto", F_corte=50.0):
     a3.set_xlabel("$t$ (s)"); a3.set_ylabel("força do atuador (N)"); a3.legend(fontsize=8)
     a3.set_title(f"(d) Forças nos atuadores (corte de {F_corte:.0f} N, mola de {F1:.0f} N)", fontsize=9)
     fig.tight_layout()
-    fig.savefig(nome + ".pdf"); fig.savefig(nome + ".png", dpi=200)
+    _salvar_png(fig, nome)
     plt.close(fig)
     return dict(duracao=t[-1], a_max=np.abs(a).max(axis=0), F_max=np.abs(F).max(axis=0),
                 sg_min=sg.min(), F1=F1, curso=(s.max(axis=0) - s.min(axis=0)))
@@ -231,7 +239,7 @@ if __name__ == "__main__":
     figura_maquina(par, np.array([150.0, 150.0, 75.0]))
     figura_pecas(par)
     r = figura_trajeto(par)
-    print("figuras salvas: fig_maquina, fig_pecas, fig_trajeto (.pdf/.png)")
+    print(f"imagens PNG salvas em {IMAGENS_DIR}: fig_maquina, fig_pecas, fig_trajeto")
     print(f"trajeto: duração {r['duracao']:.1f} s; |a| máx. {np.round(r['a_max'], 2)} m/s2; "
           f"|F| máx. {np.round(r['F_max'], 1)} N; mínimo |sin gamma| {r['sg_min']:.3f}; "
           f"deslocamentos dos atuadores {np.round(r['curso'], 0)} mm; mola F1 = {r['F1']:.0f} N")

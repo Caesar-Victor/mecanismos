@@ -7,6 +7,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\graphicspath{{imagens/}}
 \usepackage{tikz}
 \usepackage{enumitem}
 \usepackage{setspace}
@@ -27,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-Este trabalho apresenta a síntese de um mecanismo paralelo de cadeia fechada para uma fresadora de bancada com três graus de liberdade translacionais. A partir dos requisitos de movimento, seleciona-se a arquitetura $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$, com três atuadores lineares na base e dois paralelogramos em série por cadeia. A síntese paramétrica combina modelos cinemáticos e dinâmicos, busca das dimensões, levantamento do espaço de trabalho e avaliação de índices de desempenho e de rigidez. Na grade analisada, 99,97\% dos pontos da caixa de usinagem são viáveis segundo os critérios de curso, alcance, singularidade e interferência entre braços; o jacobiano dos atuadores é a identidade. O dimensionamento indica motores de passo e fusos de esferas compatíveis com as cargas de projeto consideradas. Entretanto, a deflexão estimada sob uma força de corte de 200 N é de 151 a 192 $\mu$m, acima da meta de 20 $\mu$m, tornando a rigidez o principal limitante. Os resultados indicam potencial para usinagem leve, com forças de corte menores e acelerações moderadas. A representação tridimensional e a trajetória de exemplo ilustram a configuração proposta. A análise de interferência não inclui colisões com a peça nem com a estrutura da máquina, que ainda precisam ser verificadas em um modelo geométrico completo.
+Este trabalho apresenta a síntese metodológica de um mecanismo paralelo de cadeia fechada para uma fresadora de bancada com três graus de liberdade translacionais. A arquitetura selecionada é a $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$, com três atuadores lineares na base e dois paralelogramos em série por cadeia. Na grade analisada, 99,97\% dos pontos satisfazem os critérios cinemáticos e de afastamento entre braços, mas a representação no GeoGebra e a verificação da trajetória ilustrativa identificam interferências nos dois ramos de montagem. Portanto, essa cobertura não comprova uma região fisicamente usinável. A deflexão estimada sob 200 N é de 151 a 192 $\mu$m, acima da meta de 20 $\mu$m; a geometria e a rigidez ainda precisam ser revistas.
 \end{abstract}
 
 \noindent\textbf{Palavras-chave:} síntese de mecanismos, cadeia cinemática fechada, mobilidade, conectividade, fresadora.
@@ -50,7 +51,7 @@ O tema escolhido é uma máquina de usinagem do tipo fresadora, de porte compat�
   \item Sintetizar o tipo de um mecanismo de cadeia fechada com três translações para uma fresadora de bancada.
   \item Elaborar modelos cinemáticos e dinâmicos para a síntese paramétrica.
   \item Determinar o espaço de trabalho e mapear índices de desempenho ao longo dele.
-  \item Construir um modelo CAD tridimensional com animações.
+  \item Representar o mecanismo em 3D e verificar interferências geométricas preliminares.
 \end{itemize}
 
 \subsection{Requisitos qualitativos}
@@ -150,7 +151,7 @@ O trabalho segue as fases abaixo.
   \item Síntese paramétrica: modelos cinemáticos e dinâmicos para avaliar variáveis relevantes frente às especificações técnicas.
   \item Levantamento do espaço de trabalho.
   \item Mapeamento dos índices de desempenho ao longo do espaço de trabalho.
-  \item Modelo CAD 3D com animações.
+  \item Representação cinemática esquemática do mecanismo no GeoGebra.
   \item Descrição detalhada das fases no presente relatório.
 \end{enumerate}
 
@@ -320,18 +321,7 @@ Modelos mais completos, que incluem a massa e a inércia das cadeias, são obtid
 \subsection{Otimização}
 \label{sec:teoria-otim}
 
-A otimização consiste em encontrar o vetor de variáveis $\mathbf{x}=[x_1,\dots,x_N]^T$ que minimiza uma função-objetivo $f(\mathbf{x})$ sujeita a restrições de desigualdade $\mathbf{g}(\mathbf{x})\geq\mathbf{0}$ e de igualdade $\mathbf{h}(\mathbf{x})=\mathbf{0}$. Em sistemas mecânicos, $f$ representa um critério de projeto, como maximizar o espaço de trabalho ou minimizar o pior condicionamento, e as variáveis são as dimensões do mecanismo.
-
-O método do gradiente reduzido generalizado \cite{gabriele1977} se aplica a funções-objetivo não lineares com restrições lineares ou não lineares e usa derivadas de primeira ordem. Incluindo variáveis de folga, as desigualdades tornam-se igualdades e restam $M$ restrições $\mathbf{h}(\mathbf{x})=\mathbf{0}$. As variáveis são divididas em $N-M$ independentes, $\mathbf{z}$, e $M$ dependentes, $\mathbf{y}$. A variação da função é
-\[
-  df = \nabla_z f^T d\mathbf{z} + \nabla_y f^T d\mathbf{y},
-\]
-e a variação das restrições, $\mathbf{C}\,d\mathbf{z} + \mathbf{D}\,d\mathbf{y} = \mathbf{0}$, com $\mathbf{C}=\partial\mathbf{h}/\partial\mathbf{z}$ e $\mathbf{D}=\partial\mathbf{h}/\partial\mathbf{y}$, fornece $d\mathbf{y} = -\mathbf{D}^{-1}\mathbf{C}\,d\mathbf{z}$. Substituindo,
-\begin{equation}
-  df = \left(\nabla_z f - (\mathbf{D}^{-1}\mathbf{C})^T\nabla_y f\right)^T d\mathbf{z} = \nabla_r f^T\, d\mathbf{z},
-  \label{eq:grg}
-\end{equation}
-em que $\nabla_r f$ é o gradiente reduzido generalizado. A cada iteração, move-se $\mathbf{z}$ no sentido de $-\nabla_r f$ e corrige-se $\mathbf{y}$ para restaurar $\mathbf{h}=\mathbf{0}$; o ponto ótimo satisfaz $\nabla_r f=\mathbf{0}$.
+A otimização procura minimizar uma função-objetivo $f(\mathbf{x})$, que representa um critério de projeto, sujeita a restrições de igualdade e desigualdade. O gradiente reduzido generalizado (GRG) \cite{gabriele1977} usa derivadas para ajustar variáveis independentes e corrigir as dependentes até satisfazer as restrições. Como a cobertura calculada por contagem em uma grade é descontínua, o GRG não foi usado nesta síntese; adotou-se busca aleatória com refino local.
 
 
 %------------------------------------------------------------
@@ -729,7 +719,7 @@ A viabilidade da arquitetura para o volume de usinagem decorre destes resultados
 
 \paragraph{Critérios de viabilidade.} Um ponto da ponta da ferramenta pertence ao espaço de trabalho quando: (i) os cursos dos atuadores são respeitados; (ii) cada braço passivo alcança o ponto, $|a-b|\leq\rho_i\leq a+b$; (iii) as cadeias passivas ficam afastadas das singularidades, $|\sin\gamma_i|\geq\sin 20^\circ$; (iv) não há interferência entre braços de cadeias diferentes, isto é, a distância entre os eixos dos braços, modelados como segmentos, é maior que 80 mm, valor que representa a seção dos perfis. O levantamento percorre uma grade de pontos espaçados de 10 mm e aplica a cinemática inversa e os quatro critérios em cada ponto.
 
-\paragraph{Dimensões.} As variáveis são os comprimentos $a$ e $b$ dos braços, as posições $\mathbf{c}_i$ dos trilhos e as fixações $\mathbf{d}_i$ na plataforma. O objetivo é que o espaço de trabalho cubra a caixa de usinagem de $300\times300\times150$ mm, com braços de até 360 mm e trilhos a até 300 mm do volume. Como a cobertura é uma contagem de pontos da grade, a função-objetivo é descontínua, e o método do gradiente reduzido generalizado, que usa derivadas, não se aplica a ela. Utilizou-se busca aleatória com refino local, que dispensa derivadas. As dimensões obtidas, arredondadas, estão na Tabela~\ref{tab:dim}.
+\paragraph{Dimensões.} As variáveis são os comprimentos $a$ e $b$ dos braços, as posições $\mathbf{c}_i$ dos trilhos e as fixações $\mathbf{d}_i$ na plataforma. O objetivo é cobrir a caixa de usinagem de $300\times300\times150$ mm, com braços de até 360 mm e trilhos a até 300 mm do volume. Aplicou-se a busca aleatória com refino local descrita acima; as dimensões obtidas, arredondadas, estão na Tabela~\ref{tab:dim}.
 
 \begin{table}[ht]
 \centering
@@ -751,7 +741,7 @@ Faixas de $s_1$, $s_2$, $s_3$ (cursos de 300, 300 e 150 mm) & $[-35,265]$, $[120
 \end{tabular}
 \end{table}
 
-\paragraph{Resultados.} Com essas dimensões, 15\,372 dos 15\,376 pontos da grade na caixa de usinagem são viáveis, o que corresponde a uma cobertura de 99,97\%. Os quatro pontos excluídos, em $(0,0,30)$, $(0,0,40)$, $(0,0,50)$ e $(10,0,30)$ mm, ficam no canto frontal esquerdo e são excluídos por interferência entre braços. A Figura~\ref{fig:espaco} mostra cortes do espaço de trabalho geométrico, sem os limites de curso dos atuadores: a caixa de usinagem fica contida em todos os cortes, com folga da ordem de 10 mm nas regiões mais apertadas, em $x=300$ mm para $z=150$ mm e em $y=0$ para $z=0$.
+\paragraph{Resultados.} Para o ramo $(\sigma_1,\sigma_2,\sigma_3)=(+1,+1,+1)$, 15\,372 dos 15\,376 pontos da grade satisfazem os critérios implementados, correspondendo a 99,97\% de cobertura cinemática. Os quatro pontos excluídos, em $(0,0,30)$, $(0,0,40)$, $(0,0,50)$ e $(10,0,30)$ mm, ficam no canto frontal esquerdo e são rejeitados por interferência entre braços. A Figura~\ref{fig:espaco} mostra cortes do espaço de trabalho geométrico: a caixa de usinagem fica contida nesses cortes, com folga da ordem de 10 mm nas regiões mais apertadas, em $x=300$ mm para $z=150$ mm e em $y=0$ para $z=0$. Esse resultado não inclui colisões com a peça, as guias ou a estrutura.
 
 \begin{figure}[ht]
 \centering
@@ -760,12 +750,14 @@ Faixas de $s_1$, $s_2$, $s_3$ (cursos de 300, 300 e 150 mm) & $[-35,265]$, $[120
 \label{fig:espaco}
 \end{figure}
 
-O modelo cinemático foi verificado novamente com as dimensões finais em 3075 pontos do espaço de trabalho: o erro da cinemática direta é nulo, o resíduo da equação de fechamento é de $1{,}7\times10^{-13}$ mm, o desvio do jacobiano em relação à identidade é de $2{,}5\times10^{-10}$ e o menor valor de $|\sin\gamma_i|$ é $0{,}378$, o que corresponde a $\gamma_i$ entre $22^\circ$ e $158^\circ$. A posição do trilho do eixo $Y$, 290 mm abaixo do plano da mesa, exige que a estrutura da base se estenda abaixo do volume de trabalho, o que deve ser verificado no modelo CAD, assim como a interferência com a estrutura e com a peça, que o modelo de segmentos não considera.
+O modelo cinemático foi verificado novamente com as dimensões finais em 3075 pontos do espaço de trabalho: o erro da cinemática direta é nulo, o resíduo da equação de fechamento é de $1{,}7\times10^{-13}$ mm, o desvio do jacobiano em relação à identidade é de $2{,}5\times10^{-10}$ e o menor valor de $|\sin\gamma_i|$ é $0{,}378$, correspondente a $\gamma_i$ entre $22^\circ$ e $158^\circ$. O trilho do eixo $Y$, 290 mm abaixo do plano da mesa, exige uma estrutura que se estenda abaixo do volume de trabalho. Essa estrutura e as folgas reais ainda precisam ser verificadas em um modelo CAD detalhado.
 
 \subsection{Representação do mecanismo}
 \label{sec:representacao}
 
 A Figura~\ref{fig:maquina} mostra a arquitetura $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ com as dimensões da Tabela~\ref{tab:dim}, com a ponta da ferramenta no centro do volume de usinagem. Cada cadeia tem um trilho (em cinza), um cursor, e dois paralelogramos em série, de 100 mm de largura, que ligam o cursor à plataforma; a plataforma é representada pela caixa que contém as três fixações, com a ferramenta pendente. A Figura~\ref{fig:pecas} mostra as peças do mecanismo e suas dimensões principais.
+
+Esta é uma representação esquemática no GeoGebra, não um modelo CAD paramétrico: os perfis, a estrutura e as folgas reais não estão modelados como sólidos.
 
 \begin{figure}[ht]
 \centering
@@ -780,6 +772,30 @@ A Figura~\ref{fig:maquina} mostra a arquitetura $3\text{-}\underline{\mathrm{P}}
 \caption{Peças do mecanismo: (a) cursor, (b) elo $L_1$, (c) manivela de metalon e (d) plataforma.}
 \label{fig:pecas}
 \end{figure}
+
+As configurações de montagem também afetam as interferências. Na Figura~\ref{fig:colisoes}(a), com $\sigma_1=+1$, o braço 1 invade a caixa do volume de usinagem. Ao inverter o ramo da cadeia 1 ($\sigma_1=-1$), o ponto $M_1$ passa para a posição superior, mas a Figura~\ref{fig:colisoes}(b) mostra interferência do braço 2 com a guia do atuador 3. Portanto, escolher o ramo superior para $M_1$ não elimina todas as interferências do arranjo.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{fresadora_3d_geogebra}
+  \small (a) $\sigma_1=+1$: interferência do braço 1 com o volume de usinagem.
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{fresadora_3d_geogebra_s1-1}
+  \small (b) $\sigma_1=-1$: interferência do braço 2 com a guia 3.
+\end{minipage}
+\caption{Configurações observadas no GeoGebra. As imagens indicam conflitos geométricos, mas não substituem a verificação de folgas com as seções reais dos perfis.}
+\label{fig:colisoes}
+\end{figure}
+
+Para verificar se o código poderia detectar esses conflitos, foi acrescentada a função \texttt{diagnosticar\_interferencias} em \texttt{codigo/espaco\_trabalho.py}. Ela reconstrói as barras e travessas dos paralelogramos como segmentos, testa sua interseção com uma caixa alinhada aos eixos e mede a distância dos braços 1 e 2 às duas linhas centrais da guia 3. O teste considera o bloco ilustrativo do GeoGebra, de $180\times120\times50$ mm, e a polilinha sem suavização do roteiro GeoGebra, amostrada em 1112 posições; mantém $\sigma_2=\sigma_3=+1$. Não inclui a seção real da guia, ferramenta, plataforma ou estrutura.
+
+Com $\sigma_1=+1$, os 1112 pontos passam pelos critérios cinemáticos existentes, mas os eixos de barras/travessas cruzam o bloco em 756 posições; a menor distância dos braços 1 e 2 às linhas da guia 3 é 103,7 mm. Com $\sigma_1=-1$, 699 posições são rejeitadas pela folga mínima de 80 mm entre braços; das 413 restantes, 31 cruzam o bloco, e a menor distância à guia 3 entre as poses válidas cai para 0,2 mm. Ao aproximar cada perfil 40$\times$80 mm por uma esfera de raio circunscrito de 44,7 mm, o código também sinaliza interferência potencial com a guia em 273 dessas 413 posições. Essa aproximação é conservadora e serve para triagem, não substitui sólidos com as seções e folgas reais.
+
+Assim, nenhum dos dois ramos permite afirmar que a trajetória ilustrativa inteira seja usinável: no ramo positivo há cruzamentos com a peça; no negativo, além de cruzamentos e aproximação crítica à guia 3, a maior parte das amostras falha no critério entre braços. O sinal $\sigma_1$ escolhe um ramo passivo, não é um comando independente dos motores, e a troca contínua entre ramos exigiria passar por uma configuração singular. A geometria precisa ser revista para manter folga ao longo do movimento; reposicionar ou reduzir a guia 3, por exemplo, deve preservar o curso vertical de 150 mm.
 
 \subsection{Modelo dinâmico}
 \label{sec:dinamico}
@@ -1027,9 +1043,13 @@ O trajeto dura 11,4 s, com acelerações de até 0,54 m/s$^2$, muito abaixo dos 
 \subsection{Adequação à aplicação}
 \label{sec:adequacao}
 
-Para madeira e plásticos, com fresas de pequeno diâmetro, as forças de corte são da ordem de dezenas de newtons, estimativa que deve ser confirmada por um modelo de corte ou por ensaio. Com a rigidez mínima de $1{,}04$ N/$\mu$m, os deslocamentos da plataforma são de 19, 48 e 96 $\mu$m para forças de 20, 50 e 100 N. Se a rigidez real for metade da calculada, o que é plausível pois o modelo é um limite superior, o deslocamento sob 50 N passa a cerca de 96 $\mu$m. As tolerâncias usuais de peças em madeira e em plásticos de engenharia usinadas em pequenas máquinas são da ordem de décimos de milímetro, de modo que o mecanismo atende a usinagens leves e de acabamento nessa faixa de forças, e não atende à força de 200 N com tolerância de 20 $\mu$m.
+Para madeira e plásticos, com fresas de pequeno diâmetro, as forças de corte podem ser da ordem de dezenas de newtons, estimativa a confirmar por modelo de corte ou ensaio. Com a rigidez mínima de $1{,}04$ N/$\mu$m, os deslocamentos calculados são de 19, 48 e 96 $\mu$m para forças de 20, 50 e 100 N; se a rigidez real for metade da estimada, o deslocamento sob 50 N sobe para cerca de 96 $\mu$m. Esses valores podem ser compatíveis com usinagens leves do ponto de vista da rigidez, mas não permitem concluir que a máquina atende à aplicação enquanto as interferências e a geometria física não forem resolvidas. O projeto não atende à meta de 20 $\mu$m sob 200 N.
 
 Quanto à dinâmica, as frequências naturais associadas à flexibilidade dos braços, estimadas por $f=\sqrt{k/m}/2\pi$ com as massas efetivas da matriz de massa, ficam entre 32 e 56 Hz em quatro pontos do volume, e em cerca de 78 Hz se apenas a massa da plataforma for considerada. Essas frequências são baixas, e o erro de posição causado pela inércia da plataforma é de cerca de 8 $\mu$m para aceleração de 2 m/s$^2$ e de 21 $\mu$m para 5 m/s$^2$. Recomenda-se, portanto, limitar as acelerações da usinagem a valores da ordem de 1 a 2 m/s$^2$, compatíveis com o trajeto de exemplo.
+
+\section{Conclusão}
+
+O trabalho aplicou a metodologia de síntese a um mecanismo paralelo $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ e obteve alta cobertura cinemática para um dos ramos, mas a análise de colisões mostra que nenhum ramo está validado para a trajetória ilustrativa. A rigidez estimada também fica aquém da meta de projeto. A arquitetura deve ser revista e avaliada com dimensões reais em um CAD tridimensional antes de se concluir que é adequada à usinagem proposta.
 
 %------------------------------------------------------------
 \begin{thebibliography}{9}

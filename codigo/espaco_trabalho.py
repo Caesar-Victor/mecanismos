@@ -18,6 +18,7 @@ from modelo_cinematico import Params, E, plano, cinematica_inversa
 
 GAMMA_MIN = np.deg2rad(20.0)     # afastamento mínimo das singularidades
 FOLGA = 80.0                     # mm, distância mínima entre eixos de braços
+TOLERANCIA_GEOMETRICA = 1e-9    # mm, para comparações de interseção
 
 def parametros_projeto() -> Params:
     """Dimensões obtidas na síntese paramétrica (mm).
@@ -75,6 +76,108 @@ def dist_segmentos(p1, q1, p2, q2):
             elif t > 1:
                 t, s_ = 1.0, np.clip((b - c) / a, 0, 1)
     return np.linalg.norm((p1 + d1 * s_) - (p2 + d2 * t))
+
+
+def _segmento_intersecta_caixa(a, b, caixa):
+    """Testa a interseção de um segmento com uma caixa alinhada aos eixos."""
+    t_min, t_max = 0.0, 1.0
+    for eixo, (lim_inf, lim_sup) in enumerate(caixa):
+        delta = b[eixo] - a[eixo]
+        if abs(delta) < 1e-12:
+            dentro = (
+                lim_inf - TOLERANCIA_GEOMETRICA
+                <= a[eixo]
+                <= lim_sup + TOLERANCIA_GEOMETRICA
+            )
+            if not dentro:
+                return False
+            continue
+        t0 = (lim_inf - a[eixo]) / delta
+        t1 = (lim_sup - a[eixo]) / delta
+        t_min = max(t_min, min(t0, t1))
+        t_max = min(t_max, max(t0, t1))
+        if t_min > t_max + 1e-12:
+            return False
+    return True
+
+
+def _segmentos_paralelogramos(p, par: Params, largura):
+    """Gera eixos das barras e travessas da representação dos paralelogramos."""
+    bases, meios, fixacoes, (_, phi, psi, _, ok) = pontos_cadeia(p, par)
+    if not ok:
+        raise ValueError("p deve estar dentro do alcance e dos cursos dos atuadores")
+    segmentos = []
+    for i in range(3):
+        u, v = plano(i)
+        for inicio, fim, angulo in (
+            (bases[i], meios[i], phi[i]),
+            (meios[i], fixacoes[i], psi[i]),
+        ):
+            normal = -np.sin(angulo) * E[u] + np.cos(angulo) * E[v]
+            deslocamento = largura / 2 * normal
+            inicio_pos, inicio_neg = inicio + deslocamento, inicio - deslocamento
+            fim_pos, fim_neg = fim + deslocamento, fim - deslocamento
+            segmentos.extend((
+                (i, inicio_pos, fim_pos),
+                (i, inicio_neg, fim_neg),
+                (i, inicio_pos, inicio_neg),
+                (i, fim_pos, fim_neg),
+            ))
+    return segmentos
+
+
+def diagnosticar_interferencias(
+    p, par: Params, caixa_peca, largura=100.0, raio_perfil=0.0,
+    raio_guia=0.0, offset_guia3=30.0,
+):
+    """Verifica barras contra peça e braços 1/2 contra os eixos da guia 3.
+
+    A caixa da peça usa ((xmin, xmax), (ymin, ymax), (zmin, zmax)).
+    Os raios expandem conservadoramente os eixos dos perfis e guias; zero
+    verifica somente interseções das linhas centrais. Retorna colisão com a
+    peça, colisão potencial com a guia 3 e a menor distância à guia (mm).
+    """
+    caixa_valida = len(caixa_peca) == 3 and all(
+        len(limites) == 2 for limites in caixa_peca
+    )
+    if not caixa_valida:
+        raise ValueError("caixa_peca deve conter os limites x, y e z")
+    if any(lim_inf > lim_sup for lim_inf, lim_sup in caixa_peca):
+        raise ValueError(
+            "os limites inferiores da caixa devem ser menores ou iguais aos superiores"
+        )
+    if largura <= 0 or raio_perfil < 0 or raio_guia < 0 or offset_guia3 < 0:
+        raise ValueError(
+            "largura deve ser positiva e raios/offsets não negativos"
+        )
+
+    caixa_expandida = tuple(
+        (lim_inf - raio_perfil, lim_sup + raio_perfil)
+        for lim_inf, lim_sup in caixa_peca
+    )
+    segmentos = _segmentos_paralelogramos(p, par, largura)
+    colisao_peca = any(
+        _segmento_intersecta_caixa(inicio, fim, caixa_expandida)
+        for _, inicio, fim in segmentos
+    )
+
+    guia3 = []
+    for offset in (-offset_guia3, offset_guia3):
+        deslocamento = offset * E[0]
+        guia3.append((
+            par.c[2] + par.s_lim[2, 0] * E[2] + deslocamento,
+            par.c[2] + par.s_lim[2, 1] * E[2] + deslocamento,
+        ))
+    distancias = (
+        dist_segmentos(inicio, fim, guia_inicio, guia_fim)
+        for cadeia, inicio, fim in segmentos
+        if cadeia in (0, 1)
+        for guia_inicio, guia_fim in guia3
+    )
+    distancia_guia3 = min(distancias)
+    folga_total = raio_perfil + raio_guia + TOLERANCIA_GEOMETRICA
+    colisao_guia3 = distancia_guia3 <= folga_total
+    return colisao_peca, colisao_guia3, distancia_guia3
 
 
 def avaliar(p, par: Params):

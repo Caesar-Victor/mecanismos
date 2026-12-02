@@ -27,6 +27,11 @@ d2z = 130
 d3x = 95
 d3y = 15
 d3z = 170
+sigma1 = -1
+sigma2 = 1
+sigma3 = 1
+Observação (não digitar): sigma_i=+1 ou -1 escolhe um dos ramos de montagem.
+Use sigma1=-1 para colocar M1 no ramo superior; mantenha o sinal fixo durante a animação.
 
 PASSO 2 - Posição da ponta da ferramenta (três controles deslizantes)
 px = Slider(0, 300, 1)
@@ -39,7 +44,7 @@ PASSO 3 - Cadeia 1 (atuador em X, braços no plano YZ)
 q1y = py + d1y - c1y
 q1z = pz + d1z - c1z
 rho1 = sqrt(q1y^2 + q1z^2)
-g1 = acos((rho1^2 - a^2 - b^2) / (2 a b))
+g1 = sigma1 * acos((rho1^2 - a^2 - b^2) / (2 a b))
 phi1 = atan2(q1z, q1y) - atan2(b sin(g1), a + b cos(g1))
 B1 = (px + d1x, c1y, c1z)
 M1 = B1 + (0, a cos(phi1), a sin(phi1))
@@ -51,7 +56,7 @@ PASSO 4 - Cadeia 2 (atuador em Y, braços no plano ZX)
 q2u = pz + d2z - c2z
 q2v = px + d2x - c2x
 rho2 = sqrt(q2u^2 + q2v^2)
-g2 = acos((rho2^2 - a^2 - b^2) / (2 a b))
+g2 = sigma2 * acos((rho2^2 - a^2 - b^2) / (2 a b))
 phi2 = atan2(q2v, q2u) - atan2(b sin(g2), a + b cos(g2))
 B2 = (c2x, py + d2y, c2z)
 M2 = B2 + (a sin(phi2), 0, a cos(phi2))
@@ -63,7 +68,7 @@ PASSO 5 - Cadeia 3 (atuador em Z, braços no plano XY)
 q3u = px + d3x - c3x
 q3v = py + d3y - c3y
 rho3 = sqrt(q3u^2 + q3v^2)
-g3 = acos((rho3^2 - a^2 - b^2) / (2 a b))
+g3 = sigma3 * acos((rho3^2 - a^2 - b^2) / (2 a b))
 phi3 = atan2(q3v, q3u) - atan2(b sin(g3), a + b cos(g3))
 B3 = (c3x, c3y, pz + d3z)
 M3 = B3 + (a cos(phi3), a sin(phi3), 0)
@@ -184,12 +189,13 @@ eixoFerramenta = Segment(P, P+(0,0,50))
 corpoFuso = Cylinder(P+(0,0,50), P+(0,0,200), 25)
 
 PASSO 10 - Bloco de material ilustrativo (ajuste à peça real)
-Este bloco de 140 x 80 x 50 mm apenas ilustra o bolso do trajeto de exemplo.
+Este bloco de 180 x 120 x 50 mm é apenas ilustrativo: deixa 20 mm de margem em torno
+do bolso de 140 x 80 mm do trajeto de exemplo.
 Mude xPeca, yPeca, lPeca, wPeca e hPeca para as dimensões e posição reais do material.
-xPeca = 60
-yPeca = 100
-lPeca = 140
-wPeca = 80
+xPeca = 40
+yPeca = 80
+lPeca = 180
+wPeca = 120
 hPeca = 50
 topoPeca = Polygon((xPeca,yPeca,150), (xPeca+lPeca,yPeca,150), (xPeca+lPeca,yPeca+wPeca,150), (xPeca,yPeca+wPeca,150))
 peca = Prism(topoPeca, (0,0,-hPeca))
@@ -198,6 +204,7 @@ PASSO 11 - Conferência
 - Gire o 3D e mova px, py, pz: os carrinhos devem deslizar e os braços devem acompanhar E1, E2 e E3.
 - Verifique que g1, g2, g3 ficam entre 22 e 158 graus (0,39 a 2,75 rad) no volume de trabalho.
 - A caixa tracejada e o bloco sólido são objetos distintos. Ajuste o bloco ao material real para verificar visualmente interferências.
+- Mesmo com sigma1=-1, o segundo paralelogramo da cadeia 1 cruza o bloco ilustrativo perto de P=(200,180,100); o ramo superior não libera todo o trajeto.
 - O modelo mostra a geometria, mas não calcula folgas entre perfis, ferramenta, peça e estrutura.
 
 PASSO 12 - Animação ao longo do trajeto de exemplo (bolso em zigue-zague)

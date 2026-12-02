@@ -3,13 +3,15 @@ Síntese paramétrica final da fresadora 3-P_PaPa (PMR 5245).
 
 Com as dimensões de espaco_trabalho.parametros_projeto():
   1. verifica o modelo cinemático nos pontos do espaço de trabalho;
-  2. levanta o espaço de trabalho e gera a figura fig_espaco_trabalho (pdf/png);
+  2. levanta o espaço de trabalho e gera a figura PNG fig_espaco_trabalho;
   3. refaz o dimensionamento dos atuadores com a geometria final.
 
 Requer modelo_cinematico.py, modelo_dinamico.py, massas.py e espaco_trabalho.py
 na mesma pasta.
 """
 import copy
+from pathlib import Path
+
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -25,6 +27,7 @@ from modelo_dinamico import (params_em_metros, params_din_de_perfis, dimensionar
 F_C, PASSO, ETA, CS = 200.0, 0.010, 0.9, 1.5
 T_DISP = np.array([1.5, 1.5, 4.25])       # N.m a 500 rpm: NEMA 23 (X, Y) e NEMA 34 (Z)
 PROG = 1.35
+IMAGENS_DIR = Path(__file__).resolve().parent.parent / "imagens"
 
 
 def verificar_cinematica(par, xs, ys, zs, mask):
@@ -62,8 +65,8 @@ def figura(par, nome="fig_espaco_trabalho"):
         ax.set_aspect("equal")
     eixos[0].set_ylabel("$y$ (mm)")
     fig.tight_layout()
-    fig.savefig(nome + ".pdf")
-    fig.savefig(nome + ".png", dpi=200)
+    IMAGENS_DIR.mkdir(parents=True, exist_ok=True)
+    fig.savefig(IMAGENS_DIR / f"{nome}.png", dpi=200)
     plt.close(fig)
 
 
@@ -83,7 +86,7 @@ if __name__ == "__main__":
 
     # --- 3. figura
     figura(par)
-    print("figura salva: fig_espaco_trabalho.pdf / .png")
+    print(f"imagem PNG salva em {IMAGENS_DIR}: fig_espaco_trabalho.png")
 
     # --- 4. dimensionamento com a geometria final
     parm = params_em_metros(par)
