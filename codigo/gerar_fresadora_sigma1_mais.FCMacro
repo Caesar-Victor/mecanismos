@@ -1,0 +1,11 @@
+# -*- coding: utf-8 -*-
+"""Gera/atualiza o CAD com sigma1 = +1 e torna os objetos visiveis."""
+import os
+
+os.environ["FRESADORA_SIGMA1"] = "1"
+os.environ["FRESADORA_OUTPUT"] = "fresadora_3P_PaPa_sigma1_mais.FCStd"
+
+macro_dir = os.path.dirname(__file__)
+macro_path = os.path.join(macro_dir, "gerar_fresadora.FCMacro")
+globals()["__file__"] = macro_path
+exec(compile(open(macro_path, "rb").read(), macro_path, "exec"), globals())

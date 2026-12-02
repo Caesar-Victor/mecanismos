@@ -21,22 +21,22 @@ PROFILE_WIDTH = 40.0
 PROFILE_HEIGHT = 80.0
 GUIDE_SIZE = 30.0
 SCREW_RADIUS = 6.0
-SIGMA = (-1, -1, 1)
+SIGMA = (int(os.environ.get("FRESADORA_SIGMA1", "-1")), 1, 1)
 TOOL_TIP = (150.0, 150.0, 130.0)
 STOCK = ((40.0, 80.0, 100.0), (180.0, 120.0, 50.0))
 
-RAIL_LIMITS = ((-350.0, -50.0), (-300.0, 0.0), (300.0, 450.0))
+RAIL_LIMITS = ((-35.0, 265.0), (120.0, 420.0), (170.0, 320.0))
 BASES = (
     (0.0, -170.0, -50.0),
     (-50.0, 0.0, -290.0),
-    (35.0, -55.0, 0.0),
+    (35.0, -130.0, 0.0),
 )
 PLATFORM_FIXINGS = (
-    (-350.0, -80.0, 50.0),
-    (-65.0, -300.0, 130.0),
-    (95.0, 15.0, 300.0),
+    (-35.0, -80.0, 50.0),
+    (-65.0, 120.0, 130.0),
+    (95.0, 15.0, 170.0),
 )
-LAYER_OFFSETS = ((0.0, 85.0), (0.0, -150.0), (0.0, 85.0))
+LAYER_OFFSETS = ((0.0, 100.0), (0.0, 100.0), (0.0, 100.0))
 PLATFORM_HUB_HEIGHT = 220.0
 
 
@@ -54,6 +54,7 @@ def add_feature(doc, group, name, label, shape, color, transparency=0):
         obj.ViewObject.LineColor = (0.12, 0.12, 0.12)
         obj.ViewObject.DisplayMode = "Flat Lines"
         obj.ViewObject.Transparency = transparency
+        obj.ViewObject.Visibility = True
     return obj
 
 
@@ -206,56 +207,11 @@ def create_linkage(doc, group, chain, start, middle, endpoint, phi, gamma, axes)
 
 
 def create_platform(doc, group, point, axes):
-    triangle_routes = (
-        (
-            PLATFORM_FIXINGS[0],
-            (-400.0, -80.0, 50.0),
-            (-400.0, -300.0, 50.0),
-            (-400.0, -300.0, 130.0),
-            PLATFORM_FIXINGS[1],
-        ),
-        (
-            PLATFORM_FIXINGS[1],
-            (100.0, -300.0, 130.0),
-            (100.0, 100.0, 130.0),
-            (100.0, 100.0, 300.0),
-            PLATFORM_FIXINGS[2],
-        ),
-        (PLATFORM_FIXINGS[2], PLATFORM_FIXINGS[0]),
-    )
-    spoke_routes = (
-        (PLATFORM_FIXINGS[0], (-58.0, -13.0, 230.0)),
-        (
-            PLATFORM_FIXINGS[1],
-            (100.0, -300.0, 130.0),
-            (100.0, 100.0, 130.0),
-            (100.0, 100.0, 220.0),
-            (0.0, 60.0, 230.0),
-        ),
-        (PLATFORM_FIXINGS[2], (60.0, 9.0, 230.0)),
-    )
-    platform_members = {}
-    for route in triangle_routes + spoke_routes:
-        for first_values, second_values in zip(route, route[1:]):
-            first = tuple(float(value) for value in first_values)
-            second = tuple(float(value) for value in second_values)
-            key = tuple(sorted((first, second)))
-            platform_members[key] = (vector(first) + point, vector(second) + point)
-
-    for index, (first, second) in enumerate(platform_members.values(), 1):
-        add_feature(
-            doc, group, "PlatformMember{}".format(index),
-            "Plataforma - membro estrutural {}".format(index),
-            rectangular_beam(first, second, 20.0, 20.0, axes[2]),
-            (0.25, 0.28, 0.32),
-        )
-
-    hub_base = point + axes[2] * PLATFORM_HUB_HEIGHT
-    hub_outer = Part.makeCylinder(80.0, 20.0, hub_base, axes[2])
-    hub_inner = Part.makeCylinder(35.0, 20.0, hub_base, axes[2])
-    add_feature(
-        doc, group, "PlatformHub", "Plataforma - anel de suporte",
-        hub_outer.cut(hub_inner), (0.25, 0.28, 0.32),
+    corner = point + vector((-65.0, -80.0, 50.0))
+    add_box(
+        doc, group, "Platform", "Plataforma ilustrativa",
+        corner, (160.0, 200.0, 120.0),
+        (0.25, 0.28, 0.32),
     )
 
 
@@ -267,15 +223,8 @@ def output_path():
         )
     else:
         project_dir = os.getcwd()
-    target = os.path.join(project_dir, "fresadora_3P_PaPa.FCStd")
-    if not os.path.exists(target):
-        return target
-
-    root, extension = os.path.splitext(target)
-    version = 1
-    while os.path.exists("{}_{:02d}{}".format(root, version, extension)):
-        version += 1
-    return "{}_{:02d}{}".format(root, version, extension)
+    output_name = os.environ.get("FRESADORA_OUTPUT", "fresadora_3P_PaPa.FCStd")
+    return os.path.join(project_dir, output_name)
 
 
 def build_model():
@@ -403,6 +352,7 @@ def build_model():
     if Gui is not None and App.GuiUp:
         envelope.ViewObject.DisplayMode = "Wireframe"
         envelope.ViewObject.LineWidth = 2.0
+        envelope.ViewObject.Visibility = False
 
     doc.recompute()
     features = [obj for obj in doc.Objects if obj.TypeId == "Part::Feature"]
@@ -416,6 +366,13 @@ def build_model():
         )
 
     if Gui is not None and App.GuiUp:
+        for group_name in ("Guias", "Carros", "Bracos", "Plataforma", "MesaPeca"):
+            view_group = Gui.activeDocument().getObject(group_name)
+            if view_group is not None:
+                view_group.Visibility = True
+                for child in doc.getObject(group_name).Group:
+                    if hasattr(child, "ViewObject") and child.ViewObject is not None:
+                        child.ViewObject.Visibility = True
         Gui.activeDocument().activeView().viewAxonometric()
         Gui.activeDocument().activeView().fitAll()
 

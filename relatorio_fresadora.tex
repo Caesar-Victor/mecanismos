@@ -220,6 +220,8 @@ Os pares são classificados quanto à região de contato em \emph{inferiores}, n
 
 O paralelogramo articulado plano (Pa) é um laço de quatro elos e quatro pares de rotação de eixos paralelos, com elos opostos de mesmo comprimento. O elo oposto à base executa uma translação circular, sem rotação, de modo que o laço se comporta como um único par equivalente, de um grau de liberdade de translação, entre os dois elos que ele conecta à cadeia. Na contagem de elos e pares, o laço é tratado como esse par equivalente.
 
+\paragraph{Pa não é uma junta C nem uma substituição direta de R.} Os pares R são físicos e independentes, mas Pa é uma \emph{estrutura composta por quatro pares R}. Em um par cilíndrico C, o elo conectado pode girar em torno de um eixo e também se deslocar ao longo desse mesmo eixo, com dois movimentos independentes. Em um par R, apenas a rotação é independente. Já no Pa, quando uma barra é acionada, as outras barras giram de forma coordenada; a geometria do quadrilátero mantém os lados opostos paralelos e o elo externo sem giro. Assim, o elo externo apresenta translação circular acompanhada por três ou mais rotações internas, mas não possui como grau de liberdade independente nem a translação longitudinal nem a rotação do conjunto que caracterizam um par C ou R. Sua classificação como par equivalente de translação é, portanto, uma decisão da síntese do tipo e da contagem cinemática. Na implementação, continuam existindo apenas juntas R nas quatro articulações; Pa é o laço que restringe o modo relativo entre o elo inicial e o elo final da cadeia.
+
 \paragraph{Exemplo comercial.} A lógica de manter elos opostos paralelos pode ser visualizada em uma pinça paralela comercial para robôs, como o Hand-E da Robotiq. As garras são conduzidas por uma articulação interna de modo que os pontos de contato se aproximem ou se afastem sem mudar a orientação relativa das superfícies de contato \cite{robotiq2026}. Nesse caso, o produto não é um mecanismo Pa isolado, mas usa o princípio cinematático de um paralelogramo articulado para converter o movimento do acionamento em translação útil das garras.
 
 O \emph{diagrama cinemático} é a representação esquemática de um mecanismo, na qual elos e pares são substituídos por símbolos normalizados. Ele permite passar do nível concreto, o dos componentes físicos (cilindro, patim, correia), para o nível abstrato, o dos elos e pares, e é nesse segundo nível que a síntese é conduzida.
@@ -773,6 +775,24 @@ Esta é uma representação esquemática no GeoGebra, não um modelo CAD paramé
 \includegraphics[width=0.9\textwidth]{fig_pecas}
 \caption{Peças do mecanismo: (a) cursor, (b) elo $L_1$, (c) manivela de metalon e (d) plataforma.}
 \label{fig:pecas}
+\end{figure}
+
+Além da representação esquemática, foram gerados dois modelos CAD estáticos da mesma arquitetura, diferenciados pelo ramo de montagem da cadeia 1. A Figura~\ref{fig:cad-ramos} compara as configurações $\sigma_1=+1$ e $\sigma_1=-1$, mantendo $\sigma_2=\sigma_3=+1$. Os modelos ajudam a visualizar a mudança de posição do braço 1; por representarem uma única pose, não validam por si só a ausência de interferências ao longo de todo o movimento.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{cad_s1}
+  \small (a) $\sigma_1=+1$
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{cad_s-1}
+  \small (b) $\sigma_1=-1$
+\end{minipage}
+\caption{Modelos CAD estáticos da fresadora para os dois ramos da cadeia 1.}
+\label{fig:cad-ramos}
 \end{figure}
 
 As configurações de montagem também afetam as interferências. Na Figura~\ref{fig:colisoes}(a), com $\sigma_1=+1$, o braço 1 invade a caixa do volume de usinagem. Ao inverter o ramo da cadeia 1 ($\sigma_1=-1$), o ponto $M_1$ passa para a posição superior, mas a Figura~\ref{fig:colisoes}(b) mostra interferência do braço 2 com a guia do atuador 3. Portanto, escolher o ramo superior para $M_1$ não elimina todas as interferências do arranjo.
