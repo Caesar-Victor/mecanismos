@@ -1,0 +1,222 @@
+PASSO A PASSO NO GEOGEBRA - mecanismo 3-P_PaPa (PMR 5245)
+===========================================================
+Use o GeoGebra Classic 6 (ou o app "Calculadora 3D"). Abra a Janela de Visualização 3D
+(Exibir > Janela de Visualização 3D). Digite cada linha abaixo na Entrada, uma por vez,
+e tecle Enter. Todas as medidas em mm. O modelo mostra os três atuadores, os braços passivos,
+a plataforma, a ferramenta e um bloco de material ilustrativo. As dimensões dos motores e
+do bloco são apenas esquemáticas; ajuste o bloco às dimensões reais da peça antes de avaliar
+interferências. A estrutura de suporte da máquina também não está dimensionada neste modelo.
+As fórmulas cinemáticas foram conferidas em Python.
+
+PASSO 1 - Parâmetros (números)
+a = 300
+b = 350
+w = 100
+c1y = -170
+c1z = -50
+c2x = -50
+c2z = -290
+c3x = 35
+c3y = -130
+d1x = -35
+d1y = -80
+d1z = 50
+d2x = -65
+d2y = 120
+d2z = 130
+d3x = 95
+d3y = 15
+d3z = 170
+
+PASSO 2 - Posição da ponta da ferramenta (três controles deslizantes)
+px = Slider(0, 300, 1)
+py = Slider(0, 300, 1)
+pz = Slider(0, 150, 1)
+P = (px, py, pz)
+(Clique com o botão direito em P > Exibir rótulo; ajuste a cor e o tamanho.)
+
+PASSO 3 - Cadeia 1 (atuador em X, braços no plano YZ)
+q1y = py + d1y - c1y
+q1z = pz + d1z - c1z
+rho1 = sqrt(q1y^2 + q1z^2)
+g1 = acos((rho1^2 - a^2 - b^2) / (2 a b))
+phi1 = atan2(q1z, q1y) - atan2(b sin(g1), a + b cos(g1))
+B1 = (px + d1x, c1y, c1z)
+M1 = B1 + (0, a cos(phi1), a sin(phi1))
+E1 = P + (d1x, d1y, d1z)
+braco11 = Segment(B1, M1)
+braco12 = Segment(M1, E1)
+
+PASSO 4 - Cadeia 2 (atuador em Y, braços no plano ZX)
+q2u = pz + d2z - c2z
+q2v = px + d2x - c2x
+rho2 = sqrt(q2u^2 + q2v^2)
+g2 = acos((rho2^2 - a^2 - b^2) / (2 a b))
+phi2 = atan2(q2v, q2u) - atan2(b sin(g2), a + b cos(g2))
+B2 = (c2x, py + d2y, c2z)
+M2 = B2 + (a sin(phi2), 0, a cos(phi2))
+E2 = P + (d2x, d2y, d2z)
+braco21 = Segment(B2, M2)
+braco22 = Segment(M2, E2)
+
+PASSO 5 - Cadeia 3 (atuador em Z, braços no plano XY)
+q3u = px + d3x - c3x
+q3v = py + d3y - c3y
+rho3 = sqrt(q3u^2 + q3v^2)
+g3 = acos((rho3^2 - a^2 - b^2) / (2 a b))
+phi3 = atan2(q3v, q3u) - atan2(b sin(g3), a + b cos(g3))
+B3 = (c3x, c3y, pz + d3z)
+M3 = B3 + (a cos(phi3), a sin(phi3), 0)
+E3 = P + (d3x, d3y, d3z)
+braco31 = Segment(B3, M3)
+braco32 = Segment(M3, E3)
+
+PASSO 6 - Guias e caixa do volume de trabalho
+Use duas guias paralelas por atuador; a linha central representa o fuso de esferas.
+guia1a = Segment((-35, c1y-30, c1z), (265, c1y-30, c1z))
+guia1b = Segment((-35, c1y+30, c1z), (265, c1y+30, c1z))
+guia2a = Segment((c2x-30, 120, c2z), (c2x-30, 420, c2z))
+guia2b = Segment((c2x+30, 120, c2z), (c2x+30, 420, c2z))
+guia3a = Segment((c3x-30, c3y, 170), (c3x-30, c3y, 320))
+guia3b = Segment((c3x+30, c3y, 170), (c3x+30, c3y, 320))
+caixaBase = Polyline((0,0,0), (300,0,0), (300,300,0), (0,300,0), (0,0,0))
+caixaTopo = Polyline((0,0,150), (300,0,150), (300,300,150), (0,300,150), (0,0,150))
+v1 = Segment((0,0,0), (0,0,150))
+v2 = Segment((300,0,0), (300,0,150))
+v3 = Segment((300,300,0), (300,300,150))
+v4 = Segment((0,300,0), (0,300,150))
+
+PASSO 7 - Carrinhos deslizantes e motores
+Os carrinhos são placas esquemáticas de 150 x 100 x 8 mm, centradas nos pontos B1, B2 e B3.
+cursor1 = Prism(Polygon(B1+(-4,-75,-50), B1+(-4,75,-50), B1+(-4,75,50), B1+(-4,-75,50)), (8,0,0))
+cursor2 = Prism(Polygon(B2+(-75,-4,-50), B2+(75,-4,-50), B2+(75,-4,50), B2+(-75,-4,50)), (0,8,0))
+cursor3 = Prism(Polygon(B3+(-75,-50,-4), B3+(75,-50,-4), B3+(75,50,-4), B3+(-75,50,-4)), (0,0,8))
+fuso1 = Segment((-35, c1y, c1z), B1)
+fuso2 = Segment((c2x, 120, c2z), B2)
+fuso3 = Segment((c3x, c3y, 170), B3)
+Os blocos abaixo apenas indicam a posição dos motores; suas dimensões não estão definidas
+no projeto e não devem ser usadas como dimensões de fabricação.
+motorX = Prism(Polygon((-95,c1y-30,c1z-30), (-95,c1y+30,c1z-30), (-95,c1y+30,c1z+30), (-95,c1y-30,c1z+30)), (60,0,0))
+motorY = Prism(Polygon((c2x-30,60,c2z-30), (c2x+30,60,c2z-30), (c2x+30,60,c2z+30), (c2x-30,60,c2z+30)), (0,60,0))
+motorZ = Prism(Polygon((c3x-30,c3y-30,110), (c3x+30,c3y-30,110), (c3x+30,c3y+30,110), (c3x-30,c3y+30,110)), (0,0,60))
+
+PASSO 8 - Braços dos paralelogramos
+Cada paralelogramo e representado por duas barras separadas por w=100 mm e duas travessas.
+Os segmentos centrais braco11...braco32 dos Passos 3 a 5 podem ser ocultados depois.
+
+Cadeia 1:
+n11 = (0, -sin(phi1), cos(phi1))
+B1p = B1 + (w/2) n11
+B1m = B1 - (w/2) n11
+M1p = M1 + (w/2) n11
+M1m = M1 - (w/2) n11
+barra11a = Segment(B1p,M1p)
+barra11b = Segment(B1m,M1m)
+travessa11B = Segment(B1p,B1m)
+travessa11M = Segment(M1p,M1m)
+n12 = (0, -sin(phi1+g1), cos(phi1+g1))
+M1p2 = M1 + (w/2) n12
+M1m2 = M1 - (w/2) n12
+E1p = E1 + (w/2) n12
+E1m = E1 - (w/2) n12
+barra12a = Segment(M1p2,E1p)
+barra12b = Segment(M1m2,E1m)
+travessa12M = Segment(M1p2,M1m2)
+travessa12E = Segment(E1p,E1m)
+
+Cadeia 2:
+n21 = (cos(phi2), 0, -sin(phi2))
+B2p = B2 + (w/2) n21
+B2m = B2 - (w/2) n21
+M2p = M2 + (w/2) n21
+M2m = M2 - (w/2) n21
+barra21a = Segment(B2p,M2p)
+barra21b = Segment(B2m,M2m)
+travessa21B = Segment(B2p,B2m)
+travessa21M = Segment(M2p,M2m)
+n22 = (cos(phi2+g2), 0, -sin(phi2+g2))
+M2p2 = M2 + (w/2) n22
+M2m2 = M2 - (w/2) n22
+E2p = E2 + (w/2) n22
+E2m = E2 - (w/2) n22
+barra22a = Segment(M2p2,E2p)
+barra22b = Segment(M2m2,E2m)
+travessa22M = Segment(M2p2,M2m2)
+travessa22E = Segment(E2p,E2m)
+
+Cadeia 3:
+n31 = (-sin(phi3), cos(phi3), 0)
+B3p = B3 + (w/2) n31
+B3m = B3 - (w/2) n31
+M3p = M3 + (w/2) n31
+M3m = M3 - (w/2) n31
+barra31a = Segment(B3p,M3p)
+barra31b = Segment(B3m,M3m)
+travessa31B = Segment(B3p,B3m)
+travessa31M = Segment(M3p,M3m)
+n32 = (-sin(phi3+g3), cos(phi3+g3), 0)
+M3p2 = M3 + (w/2) n32
+M3m2 = M3 - (w/2) n32
+E3p = E3 + (w/2) n32
+E3m = E3 - (w/2) n32
+barra32a = Segment(M3p2,E3p)
+barra32b = Segment(M3m2,E3m)
+travessa32M = Segment(M3p2,M3m2)
+travessa32E = Segment(E3p,E3m)
+
+PASSO 9 - Plataforma e ferramenta
+A caixa é um envelope visual que envolve os pontos de fixação; não representa a peça.
+K1 = (px-65, py-80, pz+50)
+K2 = (px+95, py-80, pz+50)
+K3 = (px+95, py+120, pz+50)
+K4 = (px-65, py+120, pz+50)
+K5 = (px-65, py-80, pz+170)
+K6 = (px+95, py-80, pz+170)
+K7 = (px+95, py+120, pz+170)
+K8 = (px-65, py+120, pz+170)
+plataformaBase = Polyline(K1,K2,K3,K4,K1)
+plataformaTopo = Polyline(K5,K6,K7,K8,K5)
+plataformaL1 = Segment(K1,K5)
+plataformaL2 = Segment(K2,K6)
+plataformaL3 = Segment(K3,K7)
+plataformaL4 = Segment(K4,K8)
+eixoFerramenta = Segment(P, P+(0,0,50))
+corpoFuso = Cylinder(P+(0,0,50), P+(0,0,200), 25)
+
+PASSO 10 - Bloco de material ilustrativo (ajuste à peça real)
+Este bloco de 140 x 80 x 50 mm apenas ilustra o bolso do trajeto de exemplo.
+Mude xPeca, yPeca, lPeca, wPeca e hPeca para as dimensões e posição reais do material.
+xPeca = 60
+yPeca = 100
+lPeca = 140
+wPeca = 80
+hPeca = 50
+topoPeca = Polygon((xPeca,yPeca,150), (xPeca+lPeca,yPeca,150), (xPeca+lPeca,yPeca+wPeca,150), (xPeca,yPeca+wPeca,150))
+peca = Prism(topoPeca, (0,0,-hPeca))
+
+PASSO 11 - Conferência
+- Gire o 3D e mova px, py, pz: os carrinhos devem deslizar e os braços devem acompanhar E1, E2 e E3.
+- Verifique que g1, g2, g3 ficam entre 22 e 158 graus (0,39 a 2,75 rad) no volume de trabalho.
+- A caixa tracejada e o bloco sólido são objetos distintos. Ajuste o bloco ao material real para verificar visualmente interferências.
+- O modelo mostra a geometria, mas não calcula folgas entre perfis, ferramenta, peça e estrutura.
+
+PASSO 12 - Animação ao longo do trajeto de exemplo (bolso em zigue-zague)
+Em vez dos três controles deslizantes do Passo 2, crie o caminho e um ponto que o percorre:
+Trajeto = Polyline((60,100,150), (60,100,100), (200,100,100), (200,120,100), (60,120,100), (60,140,100), (200,140,100), (200,160,100), (60,160,100), (60,180,100), (200,180,100), (200,180,150))
+tt = Slider(0, 1, 0.001)
+Q = Point(Trajeto, tt)
+px = x(Q)
+py = y(Q)
+pz = z(Q)
+P = (px, py, pz)
+Depois, mantenha os objetos dos Passos 3 a 10; como dependem de px, py e pz, eles acompanham Q.
+Clique com o botão direito em tt >
+Animar para ver os braços se moverem. Ative o Rastro (botão direito) em P ou em Q para
+desenhar o caminho.
+
+PASSO 13 - Acabamento visual e imagem para o relatório
+Atribua uma cor diferente às três cadeias, outra aos carrinhos, uma cor cinza aos motores
+e mantenha a caixa do volume tracejada. Deixe a peça com transparência para enxergar possíveis
+interferências. Oculte os pontos auxiliares, vetores n e segmentos centrais antigos.
+Ajuste a vista (Exibir > Eixos, Malha) e use Arquivo > Exportar > Imagem (png) ou
+"Copiar para a área de transferência". Inclua no LaTeX com \includegraphics.

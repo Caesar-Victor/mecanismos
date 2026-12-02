@@ -27,7 +27,7 @@
 \maketitle
 
 \begin{abstract}
-Este trabalho apresenta a síntese de uma fresadora de bancada baseada em um mecanismo de cadeia cinemática fechada, com três translações independentes no espaço tridimensional. O objetivo central é aplicar de forma sistemática a metodologia de síntese de mecanismos, de modo que cada decisão de projeto seja justificada por critérios explícitos e verificáveis e que o procedimento possa ser reaproveitado em projetos futuros. A metodologia compreende a síntese do tipo, a síntese paramétrica com modelos cinemáticos e dinâmicos, o levantamento do espaço de trabalho, o mapeamento de índices de desempenho ao longo desse espaço e a elaboração de um modelo CAD tridimensional com animações. A síntese do tipo parte do movimento exigido da plataforma e, com base na mobilidade e na conectividade das cadeias ativas, determina a estrutura do mecanismo. O texto detalha cada fase e as especificações técnicas adotadas, tomadas por analogia com máquinas de bancada disponíveis no mercado.
+Este trabalho apresenta a síntese de um mecanismo paralelo de cadeia fechada para uma fresadora de bancada com três graus de liberdade translacionais. A partir dos requisitos de movimento, seleciona-se a arquitetura $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$, com três atuadores lineares na base e dois paralelogramos em série por cadeia. A síntese paramétrica combina modelos cinemáticos e dinâmicos, busca das dimensões, levantamento do espaço de trabalho e avaliação de índices de desempenho e de rigidez. Na grade analisada, 99,97\% dos pontos da caixa de usinagem são viáveis segundo os critérios de curso, alcance, singularidade e interferência entre braços; o jacobiano dos atuadores é a identidade. O dimensionamento indica motores de passo e fusos de esferas compatíveis com as cargas de projeto consideradas. Entretanto, a deflexão estimada sob uma força de corte de 200 N é de 151 a 192 $\mu$m, acima da meta de 20 $\mu$m, tornando a rigidez o principal limitante. Os resultados indicam potencial para usinagem leve, com forças de corte menores e acelerações moderadas. A representação tridimensional e a trajetória de exemplo ilustram a configuração proposta. A análise de interferência não inclui colisões com a peça nem com a estrutura da máquina, que ainda precisam ser verificadas em um modelo geométrico completo.
 \end{abstract}
 
 \noindent\textbf{Palavras-chave:} síntese de mecanismos, cadeia cinemática fechada, mobilidade, conectividade, fresadora.
@@ -414,7 +414,7 @@ Retomando o método da adição de cadeia passiva (Seção~\ref{sec:teoria-conec
 No caso analisado, o resultado do Passo 3 permanece válido, pois as três cadeias ativas mantêm conectividade 3 e a cadeia passiva adicional teria conectividade $M=3$, o que totaliza $C_T = 3\cdot 3 + 3 = 12 = (3+1)\cdot 3$. A inclusão da cadeia passiva acarreta, no entanto, as seguintes consequências:
 \begin{itemize}[nosep]
   \item a cadeia passiva precisa, por si só, ser compatível com o movimento de translação, o que restringe os pares que podem compô-la;
-  \item como o espaço de movimentos escolhido já limita as cadeias ativas a translações, a cadeia passiva tende a ser redundante em termos de restrições, o que torna o mecanismo hiperestático. A consequência é maior rigidez, mas exigência de tolerâncias de fabricação e montagem mais apertadas;
+  \item como a cadeia passiva também pertence ao subgrupo das translações, ela não restringe as translações da plataforma e, portanto, não aumenta a rigidez translacional; sua contribuição é resistir a momentos sobre a plataforma, o que torna o mecanismo hiperestático e exige tolerâncias de fabricação e montagem mais apertadas;
   \item a mobilidade deve ser verificada novamente com os critérios do Passo 6, pois a redundância pode levar a resultados incorretos pelo critério~\eqref{eq:kg}.
 \end{itemize}
 
@@ -552,7 +552,7 @@ Número de cadeias ativas $m$ & 3 ($m=M$) & $m>M$ (atuação redundante) & um at
 \linhafina
 Conectividades & 3, 3, 3 & 4, 4, 4 ($\delta=4$); 5, 5, 5 ($\delta=6$) & $C_T=9$ \\
 \linhafina
-Cadeia passiva & não adotada & uma cadeia de conectividade 3 & $C_T=12$; mais rigidez e hiperestaticidade \\
+Cadeia passiva & não adotada & uma cadeia de conectividade 3 & $C_T=12$; maior rigidez a momentos e hiperestaticidade \\
 \linhafina
 Tipo de cadeia & $\underline{\mathrm{P}}$--PaPa & demais tipos da Tabela~\ref{tab:cand} & $\mathbf{J}=\mathbf{I}$; atuador linear na base \\
 \linhafina
@@ -762,6 +762,25 @@ Faixas de $s_1$, $s_2$, $s_3$ (cursos de 300, 300 e 150 mm) & $[-35,265]$, $[120
 
 O modelo cinemático foi verificado novamente com as dimensões finais em 3075 pontos do espaço de trabalho: o erro da cinemática direta é nulo, o resíduo da equação de fechamento é de $1{,}7\times10^{-13}$ mm, o desvio do jacobiano em relação à identidade é de $2{,}5\times10^{-10}$ e o menor valor de $|\sin\gamma_i|$ é $0{,}378$, o que corresponde a $\gamma_i$ entre $22^\circ$ e $158^\circ$. A posição do trilho do eixo $Y$, 290 mm abaixo do plano da mesa, exige que a estrutura da base se estenda abaixo do volume de trabalho, o que deve ser verificado no modelo CAD, assim como a interferência com a estrutura e com a peça, que o modelo de segmentos não considera.
 
+\subsection{Representação do mecanismo}
+\label{sec:representacao}
+
+A Figura~\ref{fig:maquina} mostra a arquitetura $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ com as dimensões da Tabela~\ref{tab:dim}, com a ponta da ferramenta no centro do volume de usinagem. Cada cadeia tem um trilho (em cinza), um cursor, e dois paralelogramos em série, de 100 mm de largura, que ligam o cursor à plataforma; a plataforma é representada pela caixa que contém as três fixações, com a ferramenta pendente. A Figura~\ref{fig:pecas} mostra as peças do mecanismo e suas dimensões principais.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_maquina}
+\caption{Perspectiva esquemática da arquitetura $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ com a ponta da ferramenta no centro do volume de usinagem (contorno tracejado).}
+\label{fig:maquina}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_pecas}
+\caption{Peças do mecanismo: (a) cursor, (b) elo $L_1$, (c) manivela de metalon e (d) plataforma.}
+\label{fig:pecas}
+\end{figure}
+
 \subsection{Modelo dinâmico}
 \label{sec:dinamico}
 
@@ -958,7 +977,7 @@ Deslocamento sob 200 N ($\mu$m) & 150,6 & 186,3 & 191,6 \\
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\textwidth]{fig_indices.png}
+\includegraphics[width=\textwidth]{fig_indices}
 \caption{Deslocamento da plataforma sob força de corte de 200 N (acima) e afastamento das singularidades $\min_i|\sin\gamma_i|$ (abaixo), em cortes do espaço de trabalho em $z=0$, 75 e 150 mm.}
 \label{fig:indices}
 \end{figure}
@@ -989,7 +1008,28 @@ Aço 60x120x3,0 & 414\,341 & 44 \\
 \end{tabular}
 \end{table}
 
-A rigidez é, portanto, o índice limitante da arquitetura $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$. Os atuadores e a cinemática atendem com folga às especificações, mas a flexibilidade dos braços passivos, que suportam em flexão e torção as cargas na direção do atuador, limita o deslocamento sob carga. Três caminhos reduzem esse deslocamento: perfis de maior rigidez, com motores de maior torque; braços mais curtos, o que reduz o alcance; e a família de arquiteturas com $\delta=4$ (Seção~\ref{sec:sintese}), cujas pernas de barras biarticuladas tendem a ser carregadas axialmente.
+A rigidez é, portanto, o índice limitante da arquitetura $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$. Os atuadores e a cinemática atendem com folga às especificações, mas a flexibilidade dos braços passivos, que suportam em flexão e torção as cargas na direção do atuador, limita o deslocamento sob carga. Três caminhos reduzem esse deslocamento: perfis de maior rigidez, com motores de maior torque; braços mais curtos, o que reduz o alcance; e a família de arquiteturas com $\delta=4$ (Seção~\ref{sec:sintese}), cujas pernas de barras biarticuladas tendem a ser carregadas axialmente. Uma cadeia passiva do subgrupo das translações, como a do Passo 4, não aumenta a rigidez translacional.
+
+\subsection{Trajetória de exemplo}
+\label{sec:trajeto}
+
+Como exemplo, considera-se um bolso retangular de $140\times80$ mm usinado em zigue-zague no plano $z=100$ mm: mergulho a 50 mm/s desde $z=150$ mm, cinco passes em $x$ com avanço de 5 m/min, espaçados de 20 mm em $y$, e retirada. O caminho é suavizado para limitar as acelerações nos cantos, e a força de corte ilustrativa é de 50 N, oposta ao avanço. A Figura~\ref{fig:trajeto} mostra o caminho, as coordenadas dos atuadores, o afastamento das singularidades e as forças dos atuadores, com a mola a gás de $F_1=170$ N.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_trajeto}
+\caption{Trajetória de exemplo (bolso em zigue-zague): (a) caminho da ferramenta, (b) coordenadas dos atuadores, (c) afastamento das singularidades e (d) forças dos atuadores.}
+\label{fig:trajeto}
+\end{figure}
+
+O trajeto dura 11,4 s, com acelerações de até 0,54 m/s$^2$, muito abaixo dos 5 m/s$^2$ de projeto. Os cursos percorridos pelos atuadores são de 140, 80 e 48 mm, e o menor valor de $|\sin\gamma_i|$ é $0{,}726$, de modo que o trajeto permanece longe das singularidades. As forças máximas dos atuadores são de 67,1, 50,9 e 32,8 N, o que corresponde a torques inferiores a 0,2 N$\cdot$m, cerca de 12\% do torque disponível do NEMA 23. O deslocamento da plataforma sob a força de corte de 50 N é de cerca de 47 $\mu$m ao longo do trajeto.
+
+\subsection{Adequação à aplicação}
+\label{sec:adequacao}
+
+Para madeira e plásticos, com fresas de pequeno diâmetro, as forças de corte são da ordem de dezenas de newtons, estimativa que deve ser confirmada por um modelo de corte ou por ensaio. Com a rigidez mínima de $1{,}04$ N/$\mu$m, os deslocamentos da plataforma são de 19, 48 e 96 $\mu$m para forças de 20, 50 e 100 N. Se a rigidez real for metade da calculada, o que é plausível pois o modelo é um limite superior, o deslocamento sob 50 N passa a cerca de 96 $\mu$m. As tolerâncias usuais de peças em madeira e em plásticos de engenharia usinadas em pequenas máquinas são da ordem de décimos de milímetro, de modo que o mecanismo atende a usinagens leves e de acabamento nessa faixa de forças, e não atende à força de 200 N com tolerância de 20 $\mu$m.
+
+Quanto à dinâmica, as frequências naturais associadas à flexibilidade dos braços, estimadas por $f=\sqrt{k/m}/2\pi$ com as massas efetivas da matriz de massa, ficam entre 32 e 56 Hz em quatro pontos do volume, e em cerca de 78 Hz se apenas a massa da plataforma for considerada. Essas frequências são baixas, e o erro de posição causado pela inércia da plataforma é de cerca de 8 $\mu$m para aceleração de 2 m/s$^2$ e de 21 $\mu$m para 5 m/s$^2$. Recomenda-se, portanto, limitar as acelerações da usinagem a valores da ordem de 1 a 2 m/s$^2$, compatíveis com o trajeto de exemplo.
 
 %------------------------------------------------------------
 \begin{thebibliography}{9}

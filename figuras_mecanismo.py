@@ -118,11 +118,11 @@ def figura_pecas(par, nome="fig_pecas"):
     cota(ax, (0, 50), (L, 50), f"{L:.0f} (braço $a$); {par.b:.0f} (braço $b$)")
     # seção
     sx, sy = L * 0.5 - b / 2, 0
-    ax.add_patch(Rectangle((sx - 20, -62), b, h * 0.5, fc="0.85", ec="k"))
-    ax.add_patch(Rectangle((sx - 20 + e, -62 + e * 0.5), b - 2 * e, h * 0.5 - e, fc="white", ec="k"))
-    ax.text(sx + 20 + b / 2, -42, f"seção {b:.0f}$\\times${h:.0f}$\\times${e:.1f} mm\n(altura de {h:.0f} mm\nna direção do atuador)", fontsize=7)
+    ax.add_patch(Rectangle((sx - 20, -120), b, h, fc="0.85", ec="k"))
+    ax.add_patch(Rectangle((sx - 20 + e, -120 + e), b - 2 * e, h - 2 * e, fc="white", ec="k"))
+    ax.text(sx + 40, -80, f"seção {b:.0f}$\\times${h:.0f}$\\times${e:.1f} mm\n(altura de {h:.0f} mm\nna direção do atuador)", fontsize=7)
     ax.set_title("(c) Manivela: metalon retangular de aço", fontsize=9)
-    ax.set_xlim(-30, L + 30); ax.set_ylim(-80, 120)
+    ax.set_xlim(-30, L + 30); ax.set_ylim(-130, 120)
     # (d) plataforma
     ax = eixos[1, 1]
     ax.add_patch(Rectangle((0, 0), 150, 150, fc="0.85", ec="k"))
@@ -194,7 +194,7 @@ def figura_trajeto(par, nome="fig_trajeto", F_corte=50.0):
         fc = np.zeros(3)
         if abs(p[k, 2] - 100.0) < 1.0 and np.linalg.norm(vh) > 1e-3:
             fc = -F_corte * vh / np.linalg.norm(vh)            # força do material sobre a ferramenta
-        fm = np.array([0.0, 0.0, mola(p[k])])
+        fm = np.array([0.0, 0.0, mola(p[k] * 1e-3)])              # mola em função de z (m)
         F[k] = forca_atuadores(p[k] * 1e-3, v[k], a[k], fc + fm, parm, pd)[0]
     fig, ax = plt.subplots(2, 2, figsize=(10.5, 7.2))
     a0 = ax[0, 0]
