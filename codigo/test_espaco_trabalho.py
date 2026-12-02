@@ -6,6 +6,8 @@ import numpy as np
 from espaco_trabalho import (
     _segmento_intersecta_caixa,
     diagnosticar_interferencias,
+    cobertura,
+    levantar,
     parametros_projeto,
 )
 
@@ -47,6 +49,17 @@ class TestDiagnosticoInterferencias(unittest.TestCase):
                 par,
                 ((1.0, 0.0), (0.0, 1.0), (0.0, 1.0)),
             )
+
+    def test_ramos_sigma1_tem_espacos_distintos(self):
+        coberturas = {}
+        for sigma1 in (1, -1):
+            par = parametros_projeto()
+            par.sigma = np.array([sigma1, 1, 1])
+            xs, ys, zs, mask, _ = levantar(par, passo=10.0)
+            coberturas[sigma1], _ = cobertura(xs, ys, zs, mask)
+
+        self.assertGreater(coberturas[1], 0.99)
+        self.assertLess(coberturas[-1], 0.40)
 
 
 if __name__ == "__main__":

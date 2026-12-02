@@ -28,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-Este trabalho apresenta a síntese metodológica de um mecanismo paralelo de cadeia fechada para uma fresadora de bancada com três graus de liberdade translacionais. A arquitetura selecionada é a $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$, com três atuadores lineares na base e dois paralelogramos em série por cadeia. Na grade analisada, 99,97\% dos pontos satisfazem os critérios cinemáticos e de afastamento entre braços, mas a representação no GeoGebra e a verificação da trajetória ilustrativa identificam interferências nos dois ramos de montagem. Portanto, essa cobertura não comprova uma região fisicamente usinável. A deflexão estimada sob 200 N é de 151 a 192 $\mu$m, acima da meta de 20 $\mu$m; a geometria e a rigidez ainda precisam ser revistas.
+Este trabalho apresenta um modelo passo a passo para sintetizar mecanismos que atendam a requisitos definidos. A metodologia inclui especificação da função, escolha dos pares e cadeias, síntese do tipo e paramétrica, levantamento do espaço de trabalho, avaliação cinemática e dinâmica e representação geométrica. A fresadora de bancada com três translações é apenas um exemplo ilustrativo escolhido por sua simplicidade, não o foco central do trabalho. No exemplo, a arquitetura $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ apresenta 99,97\% de cobertura cinemática em um ramo, mas interferências limitam seu espaço fisicamente utilizável. A rigidez estimada também não atende à meta de deflexão sob carga. Assim, o estudo demonstra como critérios verificáveis podem conduzir a uma decisão fundamentada e, quando necessário, à rejeição do candidato.
 \end{abstract}
 
 \noindent\textbf{Palavras-chave:} síntese de mecanismos, cadeia cinemática fechada, mobilidade, conectividade, fresadora.
@@ -219,6 +219,8 @@ Esférico (S) & 3 \\
 Os pares são classificados quanto à região de contato em \emph{inferiores}, nos quais o contato ocorre em uma superfície, e \emph{superiores}, nos quais o contato ocorre em uma linha ou em um ponto. Quanto à manutenção do par, são \emph{fechados} quando a própria geometria impede a separação dos elos, e \emph{abertos} quando é necessária uma força externa, como a gravidade ou uma mola.
 
 O paralelogramo articulado plano (Pa) é um laço de quatro elos e quatro pares de rotação de eixos paralelos, com elos opostos de mesmo comprimento. O elo oposto à base executa uma translação circular, sem rotação, de modo que o laço se comporta como um único par equivalente, de um grau de liberdade de translação, entre os dois elos que ele conecta à cadeia. Na contagem de elos e pares, o laço é tratado como esse par equivalente.
+
+\paragraph{Exemplo comercial.} A lógica de manter elos opostos paralelos pode ser visualizada em uma pinça paralela comercial para robôs, como o Hand-E da Robotiq. As garras são conduzidas por uma articulação interna de modo que os pontos de contato se aproximem ou se afastem sem mudar a orientação relativa das superfícies de contato \cite{robotiq2026}. Nesse caso, o produto não é um mecanismo Pa isolado, mas usa o princípio cinematático de um paralelogramo articulado para converter o movimento do acionamento em translação útil das garras.
 
 O \emph{diagrama cinemático} é a representação esquemática de um mecanismo, na qual elos e pares são substituídos por símbolos normalizados. Ele permite passar do nível concreto, o dos componentes físicos (cilindro, patim, correia), para o nível abstrato, o dos elos e pares, e é nesse segundo nível que a síntese é conduzida.
 
@@ -712,7 +714,7 @@ Menor valor de $|\sin\gamma_i|$ nas cadeias passivas & $0{,}485$ \\
 \end{tabular}
 \end{table}
 
-A viabilidade da arquitetura para o volume de usinagem decorre destes resultados. Todos os pontos testados são alcançáveis, o que mostra que, com braços de 300 mm e trilhos recuados 150 mm do centro, a região anular de cada cadeia cobre o volume e os cursos dos atuadores são suficientes. O resíduo da equação de fechamento, da ordem da precisão numérica, indica que as soluções da cinemática inversa satisfazem as três cadeias simultaneamente, e o erro nulo da cinemática direta confirma a unicidade da relação entre atuadores e plataforma. O desvio do jacobiano numérico em relação à identidade, da ordem do erro de diferenciação, confirma $\mathbf{J}=\mathbf{I}$ obtido analiticamente: os atuadores são desacoplados e não há singularidade associada a eles. Por fim, $|\sin\gamma_i|\geq0{,}485$ implica $\gamma_i$ entre $29^\circ$ e $151^\circ$ em todo o volume, de modo que os braços passivos permanecem afastados das posições estendida e dobrada, que são as singularidades do mecanismo.
+A verificação anterior usa o modelo cinemático preliminar com os parâmetros-padrão do arquivo \texttt{modelo\_cinematico.py}, antes da síntese paramétrica final. Ela confirma que a estrutura é geometricamente viável, mas o menor afastamento e os limites finais devem ser recalculados para as dimensões adotadas na síntese final. Todos os pontos testados são alcançáveis, o que mostra que a região anular de cada cadeia cobre o volume preliminar e que os cursos dos atuadores são suficientes. O resíduo da equação de fechamento, da ordem da precisão numérica, indica que as soluções da cinemática inversa satisfazem as três cadeias simultaneamente, e o erro nulo da cinemática direta confirma a unicidade da relação entre atuadores e plataforma. O desvio do jacobiano numérico em relação à identidade confirma $\mathbf{J}=\mathbf{I}$ obtido analiticamente: os atuadores são desacoplados e não há singularidade associada a eles. Nesse modelo preliminar, $|\sin\gamma_i|\geq0{,}485$ implica $\gamma_i$ entre $29^\circ$ e $151^\circ$.
 
 \subsection{Levantamento do espaço de trabalho e dimensões do mecanismo}
 \label{sec:ew}
@@ -796,6 +798,26 @@ Para verificar se o código poderia detectar esses conflitos, foi acrescentada a
 Com $\sigma_1=+1$, os 1112 pontos passam pelos critérios cinemáticos existentes, mas os eixos de barras/travessas cruzam o bloco em 756 posições; a menor distância dos braços 1 e 2 às linhas da guia 3 é 103,7 mm. Com $\sigma_1=-1$, 699 posições são rejeitadas pela folga mínima de 80 mm entre braços; das 413 restantes, 31 cruzam o bloco, e a menor distância à guia 3 entre as poses válidas cai para 0,2 mm. Ao aproximar cada perfil 40$\times$80 mm por uma esfera de raio circunscrito de 44,7 mm, o código também sinaliza interferência potencial com a guia em 273 dessas 413 posições. Essa aproximação é conservadora e serve para triagem, não substitui sólidos com as seções e folgas reais.
 
 Assim, nenhum dos dois ramos permite afirmar que a trajetória ilustrativa inteira seja usinável: no ramo positivo há cruzamentos com a peça; no negativo, além de cruzamentos e aproximação crítica à guia 3, a maior parte das amostras falha no critério entre braços. O sinal $\sigma_1$ escolhe um ramo passivo, não é um comando independente dos motores, e a troca contínua entre ramos exigiria passar por uma configuração singular. A geometria precisa ser revista para manter folga ao longo do movimento; reposicionar ou reduzir a guia 3, por exemplo, deve preservar o curso vertical de 150 mm.
+
+\paragraph{Espaços reais dos dois ramos.} A comparação foi repetida sobre a grade de 15\,376 pontos em $x,y,z\in[0,300]\times[0,300]\times[0,150]$, mantendo $\sigma_2=\sigma_3=+1$. O resultado da Tabela~\ref{tab:ramos} usa simultaneamente os limites de curso, o alcance dos braços, a singularidade, a folga entre cadeias, a peça ilustrativa de $180\times120\times50$ mm e a aproximação conservadora das guias.
+
+\begin{table}[ht]
+\centering
+\caption{Comparação dos ramos obtidos pela configuração $\sigma_1=\pm1$.}
+\label{tab:ramos}
+\small
+\begin{tabular}{@{}p{3.2cm}rrp{7.3cm}@{}}
+\toprule
+\textbf{Ramo} & \textbf{Pontos viáveis} & \textbf{Cobertura cinemática} & \textbf{Uso indicado} \\
+\midrule
+$\sigma_1=+1$ & 1\,623 & 99,97\% antes das colisões & Preferível para peças grandes ou regiões que precisam de aproximação ampla no volume central; exige afastar a peça das barras no primeiro estágio. \\
+\linhafina
+$\sigma_1=-1$ & 30 & 36,05\% antes das colisões & Preferível apenas em situações limitadas e próximas de $x=300$ mm e $z\geq120$ mm; não oferece o volume útil da montagem positiva. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Como a montagem negativa concentra apenas 30 pontos livres da grade em uma região limitada, ela não deve ser apresentada como uma segunda máquina com o mesmo volume útil. Ela pode ser considerada como uma opção operacional para peças pequenas posicionadas no lado $x=300$ mm e na parte superior do volume. Por outro lado, a montagem positiva atende uma região muito maior, mas não cobre uma peça e uma trajetória sem validar as interferências reais. Portanto, a regra prática do projeto é: avaliar o tamanho e o percurso da peça antes da montagem; usar $\sigma_1=+1$ quando for necessário explorar a maior parte do volume e $\sigma_1=-1$ apenas quando o processo exigir a configuração superior da cadeia 1 e puder operar na região $x$ alto e $z$ alto. Esta regra é provisória até que perfis, guias, plataforma e ferramenta sejam modelados como sólidos.
 
 \subsection{Modelo dinâmico}
 \label{sec:dinamico}
@@ -1049,10 +1071,13 @@ Quanto à dinâmica, as frequências naturais associadas à flexibilidade dos br
 
 \section{Conclusão}
 
-O trabalho aplicou a metodologia de síntese a um mecanismo paralelo $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ e obteve alta cobertura cinemática para um dos ramos, mas a análise de colisões mostra que nenhum ramo está validado para a trajetória ilustrativa. A rigidez estimada também fica aquém da meta de projeto. A arquitetura deve ser revista e avaliada com dimensões reais em um CAD tridimensional antes de se concluir que é adequada à usinagem proposta.
+O trabalho aplicou a metodologia de síntese a um mecanismo paralelo $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ e obteve resultados diferentes para as duas opções do ramo $\sigma_1$. O ramo $\sigma_1=+1$ apresenta cobertura cinemática superior, mas não elimina colisões com a peça e a estrutura; o ramo $\sigma_1=-1$ reduz o espaço livre a uma região pequena na parte superior e no lado $x=300$ mm. Portanto, as opções podem ser reservadas a peças e trajetórias específicas, e não devem ser consideradas intercambiáveis sem uma nova análise de interferências. A rigidez estimada também fica aquém da meta de projeto. A metodologia está concluída como procedimento, mas a arquitetura deve ser revista e avaliada com dimensões reais em um CAD tridimensional antes de se concluir que é adequada à usinagem proposta.
 
 %------------------------------------------------------------
 \begin{thebibliography}{9}
+
+\bibitem{robotiq2026}
+ROBOTIQ. \textit{Adaptive Grippers: Hand-E Sealed Parallel Gripper}. 2026. Disponível em: \url{https://robotiq.com/products/adaptive-grippers}. Acesso em: 2 dez. 2026.
 
 \bibitem{reuleaux1875}
 REULEAUX, F. \textit{Theoretische Kinematik: Grundzüge einer Theorie des Maschinenwesens}. Braunschweig: Vieweg, 1875.
