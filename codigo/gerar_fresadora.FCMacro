@@ -1,0 +1,434 @@
+# -*- coding: utf-8 -*-
+"""Gera um modelo esquematico da fresadora 3-P_PaPa no FreeCAD."""
+
+import math
+import os
+
+import FreeCAD as App
+import Part
+
+try:
+    import FreeCADGui as Gui
+except ImportError:
+    Gui = None
+
+
+# Dimensoes em milimetros. Os componentes sem dimensoes de projeto sao visuais.
+ARM_A = 300.0
+ARM_B = 350.0
+PARALLELOGRAM_WIDTH = 100.0
+PROFILE_WIDTH = 40.0
+PROFILE_HEIGHT = 80.0
+GUIDE_SIZE = 30.0
+SCREW_RADIUS = 6.0
+SIGMA = (-1, -1, 1)
+TOOL_TIP = (150.0, 150.0, 130.0)
+STOCK = ((40.0, 80.0, 100.0), (180.0, 120.0, 50.0))
+
+RAIL_LIMITS = ((-350.0, -50.0), (-300.0, 0.0), (300.0, 450.0))
+BASES = (
+    (0.0, -170.0, -50.0),
+    (-50.0, 0.0, -290.0),
+    (35.0, -55.0, 0.0),
+)
+PLATFORM_FIXINGS = (
+    (-350.0, -80.0, 50.0),
+    (-65.0, -300.0, 130.0),
+    (95.0, 15.0, 300.0),
+)
+LAYER_OFFSETS = ((0.0, 85.0), (0.0, -150.0), (0.0, 85.0))
+PLATFORM_HUB_HEIGHT = 220.0
+
+
+def vector(values):
+    return App.Vector(float(values[0]), float(values[1]), float(values[2]))
+
+
+def add_feature(doc, group, name, label, shape, color, transparency=0):
+    obj = doc.addObject("Part::Feature", name)
+    obj.Label = label
+    obj.Shape = shape
+    group.addObject(obj)
+    if Gui is not None and App.GuiUp:
+        obj.ViewObject.ShapeColor = color
+        obj.ViewObject.LineColor = (0.12, 0.12, 0.12)
+        obj.ViewObject.DisplayMode = "Flat Lines"
+        obj.ViewObject.Transparency = transparency
+    return obj
+
+
+def add_box(doc, group, name, label, corner, dimensions, color, transparency=0):
+    shape = Part.makeBox(
+        float(dimensions[0]),
+        float(dimensions[1]),
+        float(dimensions[2]),
+        vector(corner),
+    )
+    return add_feature(doc, group, name, label, shape, color, transparency)
+
+
+def rectangular_beam(start, end, width, height, height_direction):
+    axis = end.sub(start)
+    length = axis.Length
+    if length <= 1e-9:
+        raise ValueError("A barra nao pode ter comprimento nulo")
+    axis.normalize()
+
+    height_axis = height_direction - axis * height_direction.dot(axis)
+    if height_axis.Length <= 1e-9:
+        fallback = vector((0, 0, 1)) if abs(axis.z) < 0.9 else vector((1, 0, 0))
+        height_axis = fallback - axis * fallback.dot(axis)
+    height_axis.normalize()
+    width_axis = axis.cross(height_axis)
+    width_axis.normalize()
+
+    half_width = width / 2.0
+    half_height = height / 2.0
+    corners = (
+        start - width_axis * half_width - height_axis * half_height,
+        start + width_axis * half_width - height_axis * half_height,
+        start + width_axis * half_width + height_axis * half_height,
+        start - width_axis * half_width + height_axis * half_height,
+    )
+    wire = Part.makePolygon(list(corners) + [corners[0]])
+    face = Part.Face(wire)
+    return face.extrude(axis * length)
+
+
+def inverse_chain(index, point, axes, bases, fixings):
+    u = (index + 1) % 3
+    v = (index + 2) % 3
+    base_line = vector(bases[index])
+    fixing = vector(fixings[index])
+    q = point + fixing - base_line
+    components = (q.x, q.y, q.z)
+    slide = components[index]
+    rho = math.hypot(components[u], components[v])
+
+    cosine = (
+        rho * rho - ARM_A * ARM_A - ARM_B * ARM_B
+    ) / (2.0 * ARM_A * ARM_B)
+    if cosine < -1.0 - 1e-10 or cosine > 1.0 + 1e-10:
+        raise ValueError("A pose inicial esta fora do alcance da cadeia {}".format(index + 1))
+    cosine = max(-1.0, min(1.0, cosine))
+    gamma = SIGMA[index] * math.acos(cosine)
+    phi = math.atan2(components[v], components[u]) - math.atan2(
+        ARM_B * math.sin(gamma),
+        ARM_A + ARM_B * math.cos(gamma),
+    )
+
+    start = base_line + axes[index] * slide
+    middle = (
+        start
+        + axes[u] * (ARM_A * math.cos(phi))
+        + axes[v] * (ARM_A * math.sin(phi))
+    )
+    endpoint = point + fixing
+    second_angle = phi + gamma
+    closure = (
+        middle
+        + axes[u] * (ARM_B * math.cos(second_angle))
+        + axes[v] * (ARM_B * math.sin(second_angle))
+    )
+    if (closure - endpoint).Length > 1e-6:
+        raise ValueError("Falha no fechamento geometrico da cadeia {}".format(index + 1))
+
+    lower, upper = RAIL_LIMITS[index]
+    if slide < lower - 1e-9 or slide > upper + 1e-9:
+        raise ValueError("A pose inicial excede o curso da cadeia {}".format(index + 1))
+
+    return start, middle, endpoint, phi, gamma, slide
+
+
+def create_linkage(doc, group, chain, start, middle, endpoint, phi, gamma, axes):
+    u = (chain + 1) % 3
+    v = (chain + 2) % 3
+    color = (
+        (0.82, 0.24, 0.20),
+        (0.18, 0.42, 0.78),
+        (0.20, 0.62, 0.38),
+    )[chain]
+
+    for stage, point_a, point_b, angle in (
+        (1, start, middle, phi),
+        (2, middle, endpoint, phi + gamma),
+    ):
+        layer_offset = axes[chain] * LAYER_OFFSETS[chain][stage - 1]
+        point_a = point_a + layer_offset
+        point_b = point_b + layer_offset
+        normal = axes[u] * -math.sin(angle) + axes[v] * math.cos(angle)
+        offset = normal * (PARALLELOGRAM_WIDTH / 2.0)
+        start_a, start_b = point_a + offset, point_a - offset
+        end_a, end_b = point_b + offset, point_b - offset
+
+        add_feature(
+            doc, group, "Chain{}Stage{}BarA".format(chain + 1, stage),
+            "Cadeia {} - paralelogramo {} - barra A".format(chain + 1, stage),
+            rectangular_beam(start_a, end_a, PROFILE_WIDTH, PROFILE_HEIGHT, axes[chain]),
+            color,
+        )
+        add_feature(
+            doc, group, "Chain{}Stage{}BarB".format(chain + 1, stage),
+            "Cadeia {} - paralelogramo {} - barra B".format(chain + 1, stage),
+            rectangular_beam(start_b, end_b, PROFILE_WIDTH, PROFILE_HEIGHT, axes[chain]),
+            color,
+        )
+        for suffix, cross_start, cross_end in (
+            ("Base", start_a, start_b),
+            ("Extremidade", end_a, end_b),
+        ):
+            add_feature(
+                doc, group, "Chain{}Stage{}{}".format(chain + 1, stage, suffix),
+                "Cadeia {} - paralelogramo {} - travessa {}".format(
+                    chain + 1, stage, suffix.lower()
+                ),
+                rectangular_beam(cross_start, cross_end, 20.0, 20.0, axes[chain]),
+                color,
+            )
+
+    base_layer = axes[chain] * LAYER_OFFSETS[chain][0]
+    elbow_layer_1 = middle + base_layer
+    elbow_layer_2 = middle + axes[chain] * LAYER_OFFSETS[chain][1]
+    platform_layer = endpoint + axes[chain] * LAYER_OFFSETS[chain][1]
+    for suffix, first, second in (
+        ("ConectorBase", start, start + base_layer),
+        ("ConectorCentral", elbow_layer_1, elbow_layer_2),
+        ("ConectorPlataforma", platform_layer, endpoint),
+    ):
+        if (second - first).Length <= 1e-9:
+            continue
+        add_feature(
+            doc, group, "Chain{}{}".format(chain + 1, suffix),
+            "Cadeia {} - {}".format(chain + 1, suffix.lower()),
+            rectangular_beam(first, second, 20.0, 20.0, axes[chain]),
+            (0.22, 0.22, 0.24),
+        )
+
+
+def create_platform(doc, group, point, axes):
+    triangle_routes = (
+        (
+            PLATFORM_FIXINGS[0],
+            (-400.0, -80.0, 50.0),
+            (-400.0, -300.0, 50.0),
+            (-400.0, -300.0, 130.0),
+            PLATFORM_FIXINGS[1],
+        ),
+        (
+            PLATFORM_FIXINGS[1],
+            (100.0, -300.0, 130.0),
+            (100.0, 100.0, 130.0),
+            (100.0, 100.0, 300.0),
+            PLATFORM_FIXINGS[2],
+        ),
+        (PLATFORM_FIXINGS[2], PLATFORM_FIXINGS[0]),
+    )
+    spoke_routes = (
+        (PLATFORM_FIXINGS[0], (-58.0, -13.0, 230.0)),
+        (
+            PLATFORM_FIXINGS[1],
+            (100.0, -300.0, 130.0),
+            (100.0, 100.0, 130.0),
+            (100.0, 100.0, 220.0),
+            (0.0, 60.0, 230.0),
+        ),
+        (PLATFORM_FIXINGS[2], (60.0, 9.0, 230.0)),
+    )
+    platform_members = {}
+    for route in triangle_routes + spoke_routes:
+        for first_values, second_values in zip(route, route[1:]):
+            first = tuple(float(value) for value in first_values)
+            second = tuple(float(value) for value in second_values)
+            key = tuple(sorted((first, second)))
+            platform_members[key] = (vector(first) + point, vector(second) + point)
+
+    for index, (first, second) in enumerate(platform_members.values(), 1):
+        add_feature(
+            doc, group, "PlatformMember{}".format(index),
+            "Plataforma - membro estrutural {}".format(index),
+            rectangular_beam(first, second, 20.0, 20.0, axes[2]),
+            (0.25, 0.28, 0.32),
+        )
+
+    hub_base = point + axes[2] * PLATFORM_HUB_HEIGHT
+    hub_outer = Part.makeCylinder(80.0, 20.0, hub_base, axes[2])
+    hub_inner = Part.makeCylinder(35.0, 20.0, hub_base, axes[2])
+    add_feature(
+        doc, group, "PlatformHub", "Plataforma - anel de suporte",
+        hub_outer.cut(hub_inner), (0.25, 0.28, 0.32),
+    )
+
+
+def output_path():
+    macro_file = globals().get("__file__")
+    if macro_file:
+        project_dir = os.path.abspath(
+            os.path.join(os.path.dirname(macro_file), os.pardir)
+        )
+    else:
+        project_dir = os.getcwd()
+    target = os.path.join(project_dir, "fresadora_3P_PaPa.FCStd")
+    if not os.path.exists(target):
+        return target
+
+    root, extension = os.path.splitext(target)
+    version = 1
+    while os.path.exists("{}_{:02d}{}".format(root, version, extension)):
+        version += 1
+    return "{}_{:02d}{}".format(root, version, extension)
+
+
+def build_model():
+    axes = (vector((1, 0, 0)), vector((0, 1, 0)), vector((0, 0, 1)))
+    point = vector(TOOL_TIP)
+    solutions = [
+        inverse_chain(i, point, axes, BASES, PLATFORM_FIXINGS)
+        for i in range(3)
+    ]
+
+    doc = App.newDocument("Fresadora_3P_PaPa")
+    groups = {}
+    for internal_name, label in (
+        ("Guias", "Guias, fusos e motores"),
+        ("Carros", "Carros deslizantes"),
+        ("Bracos", "Bracos e paralelogramos"),
+        ("Plataforma", "Plataforma e ferramenta"),
+        ("MesaPeca", "Mesa e peca ilustrativas"),
+        ("Envelope", "Envelope de trabalho"),
+    ):
+        groups[internal_name] = doc.addObject("App::DocumentObjectGroup", internal_name)
+        groups[internal_name].Label = label
+
+    guide_color = (0.55, 0.57, 0.60)
+    motor_color = (0.90, 0.48, 0.16)
+    carriage_color = (0.36, 0.38, 0.42)
+    chain_axes = axes
+
+    # Guias duplas e fusos centrais, com dimensoes esquematicas.
+    for i in range(3):
+        center = vector(BASES[i])
+        axis = axes[i]
+        offset_axis = axes[1] if i == 0 else axes[0]
+        section_axis = axes[2] if i < 2 else axes[0]
+        lower, upper = RAIL_LIMITS[i]
+        for side in (-1.0, 1.0):
+            offset = offset_axis * (side * GUIDE_SIZE)
+            rail_start = center + axis * lower + offset
+            rail_end = center + axis * upper + offset
+            add_feature(
+                doc, groups["Guias"], "Guide{}{}".format(i + 1, "A" if side < 0 else "B"),
+                "Guia {} {}".format(i + 1, "A" if side < 0 else "B"),
+                rectangular_beam(rail_start, rail_end, GUIDE_SIZE, GUIDE_SIZE, section_axis),
+                guide_color,
+            )
+
+        screw_start = center + axis * lower
+        screw_end = center + axis * upper
+        screw = Part.makeCylinder(
+            SCREW_RADIUS, upper - lower, screw_start, axis
+        )
+        add_feature(
+            doc, groups["Guias"], "Screw{}".format(i + 1),
+            "Fuso de esferas {} (esquematico)".format(i + 1),
+            screw, (0.78, 0.78, 0.80),
+        )
+
+        start, middle, endpoint, phi, gamma, slide = solutions[i]
+        carriage_dimensions = ((8.0, 150.0, 100.0),
+                               (150.0, 8.0, 100.0),
+                               (150.0, 100.0, 8.0))[i]
+        corner = (
+            start.x - carriage_dimensions[0] / 2.0,
+            start.y - carriage_dimensions[1] / 2.0,
+            start.z - carriage_dimensions[2] / 2.0,
+        )
+        add_box(
+            doc, groups["Carros"], "Carriage{}".format(i + 1),
+            "Carro deslizante {}".format(i + 1), corner,
+            carriage_dimensions, carriage_color,
+        )
+
+        motor_center = center + axis * (lower - 30.0)
+        motor_corner = (
+            motor_center.x - 30.0,
+            motor_center.y - 30.0,
+            motor_center.z - 30.0,
+        )
+        add_box(
+            doc, groups["Guias"], "Motor{}".format(i + 1),
+            "Motor {} (dimensoes ilustrativas)".format(i + 1),
+            motor_corner, (60.0, 60.0, 60.0), motor_color,
+        )
+
+        create_linkage(
+            doc, groups["Bracos"], i, start, middle, endpoint, phi, gamma, chain_axes
+        )
+        print(
+            "Cadeia {}: curso s{} = {:.1f} mm, ramo sigma{} = {}".format(
+                i + 1, i + 1, slide, i + 1, SIGMA[i]
+            )
+        )
+
+    create_platform(doc, groups["Plataforma"], point, axes)
+
+    tool_tip = point
+    tool_axis = axes[2]
+    add_feature(
+        doc, groups["Plataforma"], "ToolShank", "Ferramenta (esquematica)",
+        Part.makeCylinder(8.0, 50.0, tool_tip, tool_axis),
+        (0.84, 0.82, 0.72),
+    )
+    add_feature(
+        doc, groups["Plataforma"], "Spindle", "Fuso da ferramenta (esquematico)",
+        Part.makeCylinder(25.0, 150.0, point + tool_axis * 50.0, tool_axis),
+        (0.66, 0.68, 0.72),
+    )
+
+    stock_corner, stock_dimensions = STOCK
+    add_box(
+        doc, groups["MesaPeca"], "Table", "Mesa ilustrativa",
+        (0.0, 0.0, stock_corner[2] - 10.0), (300.0, 300.0, 10.0),
+        (0.43, 0.45, 0.48),
+    )
+    add_box(
+        doc, groups["MesaPeca"], "Workpiece", "Peca ilustrativa",
+        stock_corner, stock_dimensions, (0.92, 0.72, 0.22), 45,
+    )
+
+    envelope = add_box(
+        doc, groups["Envelope"], "WorkEnvelope", "Volume de trabalho 300 x 300 x 150",
+        (0.0, 0.0, 0.0), (300.0, 300.0, 150.0),
+        (0.25, 0.52, 0.78), 100,
+    )
+    if Gui is not None and App.GuiUp:
+        envelope.ViewObject.DisplayMode = "Wireframe"
+        envelope.ViewObject.LineWidth = 2.0
+
+    doc.recompute()
+    features = [obj for obj in doc.Objects if obj.TypeId == "Part::Feature"]
+    invalid_shapes = [
+        obj.Name for obj in features
+        if obj.Shape.isNull() or not obj.Shape.isValid()
+    ]
+    if invalid_shapes:
+        raise RuntimeError(
+            "Geometrias invalidas: {}".format(", ".join(invalid_shapes))
+        )
+
+    if Gui is not None and App.GuiUp:
+        Gui.activeDocument().activeView().viewAxonometric()
+        Gui.activeDocument().activeView().fitAll()
+
+    destination = output_path()
+    doc.saveAs(destination)
+    print("Documento FreeCAD salvo em: {}".format(destination))
+    print(
+        "Aviso: esta e uma configuracao candidata triada ao longo do percurso, "
+        "nao uma validacao de fabricacao. Guias, motores, ferramenta, perfis, "
+        "conectores e plataforma sao esquematicos; mancais, fixacoes e "
+        "interferencias em movimento ainda exigem validacao."
+    )
+    return doc
+
+
+build_model()

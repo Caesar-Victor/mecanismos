@@ -84,7 +84,9 @@ def mapear(par, passo=15.0, perfil=None, k_atuador=K_ATUADOR):
 
 
 def resumo(K, SG):
-    kmin = np.nanmin(K, axis=3)
+    kmin = np.full(K.shape[:3], np.nan)
+    valid = np.any(np.isfinite(K), axis=3)
+    kmin[valid] = np.nanmin(K[valid], axis=1)
     delta = F_C / kmin * 1e6                      # um
     return kmin, delta
 
@@ -116,8 +118,13 @@ if __name__ == "__main__":
     print("\\nSensibilidade ao perfil (deslocamento máx. sob 200 N, um):")
     for perfil in [(30.0, 30.0, 1.5), (40.0, 80.0, 2.0), (40.0, 80.0, 3.0), (50.0, 100.0, 3.0), (60.0, 120.0, 3.0)]:
         _, _, _, Kp, _ = mapear(par, passo=30.0, perfil=perfil)
-        km = np.nanmin(Kp, axis=3)
-        print(f"  {perfil}: {np.nanmax(F_C / km * 1e6):.1f}")
+        km = np.full(Kp.shape[:3], np.nan)
+        valid = np.any(np.isfinite(Kp), axis=3)
+        km[valid] = np.nanmin(Kp[valid], axis=1)
+        if np.any(np.isfinite(km)):
+            print(f"  {perfil}: {np.nanmax(F_C / km * 1e6):.1f}")
+        else:
+            print(f"  {perfil}: sem pontos viáveis")
 
     # figura: deslocamento e afastamento das singularidades em cortes z
     kz = [0.0, 75.0, 150.0]
