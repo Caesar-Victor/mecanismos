@@ -1,0 +1,501 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{imagens/}}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
+% ---------- tema ----------
+\usetheme{default}
+\usecolortheme{default}
+\definecolor{usp}{RGB}{0,45,98}
+\definecolor{destaque}{RGB}{192,57,43}
+\setbeamercolor{structure}{fg=usp}
+\setbeamercolor{title}{fg=usp}
+\setbeamercolor{frametitle}{fg=usp}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamercolor{block title}{bg=usp,fg=white}
+\setbeamercolor{block body}{bg=usp!8,fg=black}
+\renewcommand{\arraystretch}{1.2}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{4pt}%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.2ex,leftskip=0.6cm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}%
+  \vspace{-2pt}{\color{usp}\rule{\paperwidth}{0.8pt}}%
+}
+
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox to \paperwidth{%
+    \hspace{0.6cm}\raisebox{0.15cm}{\includegraphics[height=0.55cm]{imagens/usp-logo-png-1.png}}\hspace{0.3cm}%
+    \raisebox{0.15cm}{\includegraphics[height=0.55cm]{imagens/Logo_Escola-Politecnica-Minerva-sem-fundo.png}}%
+    \hfill{\scriptsize\color{usp!70} PMR 5245 \quad\insertframenumber/\inserttotalframenumber}\hspace{0.6cm}%
+  }\vspace{0.2cm}%
+}
+
+\newcommand{\Pa}{\mathrm{Pa}}
+\newcommand{\arq}{3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}}
+
+\title{Síntese de um Mecanismo de Cadeia Cinemática Fechada\\para uma Fresadora de Bancada com Três Translações}
+\author{Victor Nascimento Pereira}
+\institute{PMR 5245 -- Metodologia para a Síntese de Mecanismos, Máquinas e Robôs\\Escola Politécnica da USP}
+\date{2 de dezembro de 2026}
+
+\begin{document}
+
+% ---------- 1. Título (0:30) ----------
+\begin{frame}[plain]
+  \vspace{0.3cm}
+  \begin{center}
+    \includegraphics[height=1.1cm]{imagens/usp-logo-png-1.png}\hspace{1cm}
+    \includegraphics[height=1.1cm]{imagens/Logo_Escola-Politecnica-Minerva-sem-fundo.png}
+  \end{center}
+  \vspace{0.2cm}
+  \begin{center}
+    {\color{usp}\Large\bfseries Síntese de um Mecanismo de Cadeia Cinemática Fechada\\ para uma Fresadora de Bancada com Três Translações}\\[0.6cm]
+    {\large Victor Nascimento Pereira}\\[0.3cm]
+    {\small PMR 5245 -- Metodologia para a Síntese de Mecanismos, Máquinas e Robôs\\
+    Escola Politécnica da USP \quad|\quad Dezembro de 2026}
+  \end{center}
+\end{frame}
+
+% ---------- 2. Objetivo (1:00) ----------
+\begin{frame}{Objetivo, coordenadas e especificações}
+  \begin{block}{Objetivo e requisitos}
+    \small
+    Aplicar a \alert{metodologia de síntese} a uma fresadora de bancada: espaço tridimensional, $M=3$ translações e cadeia cinemática \alert{fechada}.
+  \end{block}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \small
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Especificação} & \textbf{Valor} \\
+        \midrule
+        Curso $X\times Y\times Z$ & $300\times300\times150$ mm \\
+        Fuso principal & 3\,000--6\,000 rpm; 1--2 kW \\
+        Força de corte & $\approx 200$ N \\
+        Materiais & alumínio, madeira e plásticos \\
+        Repetibilidade & $\pm0{,}02$ mm \\
+        Avanço de trabalho & 5 m/min \\
+        Aceleração de projeto & 5 m/s$^2$ \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \centering
+      \begin{tikzpicture}[
+          scale=0.68, transform shape,
+          x={(1.5cm,0cm)}, y={(0.7cm,0.5cm)}, z={(0cm,1.5cm)},
+          >=stealth, line join=round, font=\scriptsize]
+        \fill[gray!15] (-0.5,-0.5,0) -- (3.5,-0.5,0) -- (3.5,3.5,0) -- (-0.5,3.5,0) -- cycle;
+        \draw (-0.5,-0.5,0) -- (3.5,-0.5,0) -- (3.5,3.5,0) -- (-0.5,3.5,0) -- cycle;
+        \draw[dashed,blue] (0,0,0) -- (3,0,0) -- (3,3,0) -- (0,3,0) -- cycle;
+        \draw[dashed,blue] (0,0,1.5) -- (3,0,1.5) -- (3,3,1.5) -- (0,3,1.5) -- cycle;
+        \draw[dashed,blue] (0,0,0) -- (0,0,1.5);
+        \draw[dashed,blue] (3,0,0) -- (3,0,1.5);
+        \draw[dashed,blue] (3,3,0) -- (3,3,1.5);
+        \draw[dashed,blue] (0,3,0) -- (0,3,1.5);
+        \draw[fill=white] (1.1,1.1,1.8) -- (1.9,1.1,1.8) -- (1.9,1.9,1.8) -- (1.1,1.9,1.8) -- cycle;
+        \draw[very thick] (1.5,1.5,1.8) -- (1.5,1.5,1.2);
+        \fill (1.5,1.5,1.2) circle (1.2pt);
+        \node[right] at (2,1.5,1.8) {plataforma};
+        \node[below right] at (1.5,1.5,1.4) {ponta da ferramenta};
+        \draw[->,thick] (0,0,0) -- (1.8,0,0) node[below right] {$X$};
+        \draw[->,thick] (0,0,0) -- (0,1.8,0) node[above right] {$Y$};
+        \draw[->,thick] (0,0,0) -- (0,0,1.5) node[above] {$Z$};
+        \fill (0,0,0) circle (1.5pt) node[below left] {$O$};
+        \node[below] at (1.2,0,0) {300 mm};
+        \node[left] at (0,0,0.75) {150 mm};
+      \end{tikzpicture}
+      \par\vspace{-2pt}{\scriptsize A ferramenta avança no sentido de $-Z$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------- 3. Metodologia (0:45) ----------
+\begin{frame}{Metodologia}
+  \begin{center}
+  \begin{tikzpicture}[node distance=0.4cm, every node/.style={font=\small},
+      caixa/.style={draw=usp, fill=usp!10, rounded corners, minimum width=2.6cm, minimum height=1.2cm, align=center}]
+    \node[caixa] (a) {Síntese\\do tipo};
+    \node[caixa, right=of a] (b) {Síntese\\paramétrica};
+    \node[caixa, right=of b] (c) {Espaço de\\trabalho};
+    \node[caixa, right=of c] (d) {Índices de\\desempenho};
+    \node[caixa, right=of d] (e) {CAD /\\verificação};
+    \draw[->, thick, usp] (a)--(b); \draw[->, thick, usp] (b)--(c);
+    \draw[->, thick, usp] (c)--(d); \draw[->, thick, usp] (d)--(e);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item \textbf{Tipo:} qual estrutura (pares e cadeias) realiza o movimento pedido?
+    \item \textbf{Paramétrica:} modelos cinemático e dinâmico; dimensões e atuadores.
+    \item \textbf{Espaço de trabalho e índices:} a máquina cobre o volume com desempenho aceitável?
+    \item \textbf{Critério final:} aceitar ou \alert{rejeitar} o candidato com base em evidências.
+  \end{itemize}
+\end{frame}
+
+% ---------- 4. Síntese do tipo: passos (1:45) ----------
+\begin{frame}{\texorpdfstring{Síntese do tipo: decisões ($M$, $\delta$, cadeias)}{Síntese do tipo: decisões}}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{enumerate}
+        \item \textbf{Saída:} translações em $X,Y,Z$, logo $M=3$.
+        \item \textbf{Cadeias ativas:} um atuador por cadeia, $m=M=3$.
+        \item \textbf{Conectividade:} $C_T=9$ e $C_1=C_2=C_3=3$.
+      \end{enumerate}
+      \begin{block}{Relação de conectividade}
+        \small
+        \[
+          M=\sum_{k=1}^{m} C_k-\delta(m-1),\qquad
+          C_T=(\delta+1)M-\delta
+        \]
+      \end{block}
+      \scriptsize Sem cadeia passiva: aumentaria a rigidez a momentos, não às translações.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \small
+      \textbf{Alternativas para $M=3$}
+      \begin{tabular}{@{}cccc@{}}
+        \toprule
+        $\delta$ & $\sum C_k$ & $C_k$ & Família \\
+        \midrule
+        \textbf{3} & \textbf{9} & \textbf{3,3,3} & \textbf{Translações} \\
+        4 & 12 & 4,4,4 & Schönflies \\
+        6 & 15 & 5,5,5 & Espacial \\
+        \bottomrule
+      \end{tabular}
+      \begin{block}{Decisão}
+        \small
+        $\delta=3$: cadeias puramente translacionais; modelo cinemático simples e sem rotação indesejada da plataforma.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------- 5. Enumeração e escolha (1:30) ----------
+\begin{frame}{\texorpdfstring{Enumeração e escolha: $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$}{Enumeração e escolha}}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      Com $\delta=3$ só P e Pa pertencem ao subgrupo das translações. Seis tipos de cadeia:\\[4pt]
+      \small
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        Tipo & Atuador & $x_i$ \\
+        \midrule
+        $\underline{\mathrm{P}}$--PP & linear & $s_i$ \\
+        $\underline{\mathrm{P}}$--PPa & linear & $s_i$ \\
+        \textbf{$\underline{\mathrm{P}}$--PaPa} & \textbf{linear} & $\boldsymbol{s_i}$ \\
+        $\underline{\mathrm{Pa}}$--PP & rotativo & $\ell\sin\theta_i$ \\
+        $\underline{\mathrm{Pa}}$--PPa & rotativo & $\ell\sin\theta_i$ \\
+        $\underline{\mathrm{Pa}}$--PaPa & rotativo & $\ell\sin\theta_i$ \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Por que $\underline{\mathrm{P}}$--PaPa?}
+        \small
+        \begin{itemize}
+          \item $x_i=s_i$ $\Rightarrow$ $\mathbf{J}=\mathbf{I}$;
+          \item atuador linear (fuso de esferas) fixo na base;
+          \item sem guias longas sobre a parte móvel;
+          \item paralelogramos mantêm a orientação da plataforma.
+        \end{itemize}
+      \end{block}
+      \small Três eixos lineares alinhados com $X$, $Y$, $Z$, cada um ligado à plataforma por dois paralelogramos em série.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------- 6. Verificação de mobilidade (1:00) ----------
+\begin{frame}{Verificação da mobilidade}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      $N_e=8$ elos, $n_{P_1}=9$ pares equivalentes.\\[6pt]
+      \textbf{Kutzbach--Grübler com $\lambda=\delta=3$:}
+      \[ M=3(8-1)-2\cdot 9=3 \]
+      \textbf{Com $\lambda=6$:}
+      \[ M=6(8-1)-5\cdot 9=-3 \]
+      O valor negativo indica restrições redundantes (estrutura hiperestática).
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Teoria de grupos}
+        Cada cadeia gera deslocamentos do subgrupo das translações. A interseção das três é o subgrupo das translações, de dimensão 3.
+      \end{block}
+      \begin{block}{Resultado}
+        $M=3$, sem rotação da plataforma. Requisitos atendidos: 3D, $M\geq3$, cadeia fechada.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------- 7. Arquitetura (1:00) ----------
+\begin{frame}{\texorpdfstring{Arquitetura $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ e peças}{Arquitetura e peças}}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=0.90\textwidth]{fig_maquina.png}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=0.90\textwidth]{fig_pecas.png}
+    \end{column}
+  \end{columns}
+  \vspace{0.1cm}
+  {\scriptsize Cada cadeia usa dois paralelogramos em série (100 mm de largura).}
+\end{frame}
+
+% ---------- 8. Transmissão da rotação do fuso (0:45) ----------
+\begin{frame}{Transmissão da rotação do fuso}
+  \small
+  \begin{tabular}{@{}p{0.22\textwidth}p{0.33\textwidth}p{0.37\textwidth}@{}}
+    \toprule
+    \textbf{Opção} & \textbf{Vantagem} & \textbf{Limitação} \\
+    \midrule
+    Motor na plataforma & Solução simples; permite altas rotações & Aumenta massa e inércia da parte móvel \\
+    \textbf{Motor na base + eixo telescópico e juntas universais} & \textbf{Plataforma mais leve} & Ângulo e rotação limitados; requer balanceamento \\
+    Eixo flexível & Dispensa alinhamento rígido & Limita torque e precisão \\
+    Mesa $X$--$Y$ e fuso em $Z$ & Configuração convencional & Mecanismo fechado teria $M=2$; arquitetura híbrida \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.25cm}
+  \begin{block}{Escolha adotada no CAD}
+    O motor principal permanece na base; o eixo telescópico com juntas universais transmite rotação ao fuso na plataforma sem acrescentar um grau de liberdade de posicionamento.
+  \end{block}
+\end{frame}
+
+% ---------- 9. Cinemática (1:15) ----------
+\begin{frame}{Modelo cinemático: geometria de uma cadeia}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.95, transform shape, >=stealth]
+        \draw[->] (-0.5,0) -- (3.9,0) node[right] {$\mathbf{e}_{i+1}$};
+        \draw[->] (0,-0.5) -- (0,4.4) node[above] {$\mathbf{e}_{i+2}$};
+        \draw[very thick] (0,0) -- (2.598,1.5) node[midway,below right] {$a$};
+        \draw[very thick] (2.598,1.5) -- (2.216,3.667) node[midway,right] {$b$};
+        \draw[dashed] (0,0) -- (2.216,3.667) node[midway,left] {$\rho_i$};
+        \draw[dotted] (2.598,1.5) -- (3.7,1.5);
+        \draw (0.8,0) arc (0:30:0.8) node[midway,right] {$\varphi_i$};
+        \draw (3.298,1.5) arc (0:100:0.7) node[midway,right] {$\psi_i$};
+        \fill (0,0) circle (2pt) node[below left] {$\mathbf{B}_i$};
+        \fill (2.216,3.667) circle (2pt) node[above right] {$\mathbf{p}+\mathbf{d}_i$};
+      \end{tikzpicture}
+      \par\vspace{-2pt}{\scriptsize Plano perpendicular ao atuador; $\rho_i$ é o alcance entre as fixações.}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \small
+      \textbf{Fechamento da cadeia}
+      \[
+        \mathbf{p}+\mathbf{d}_i=\mathbf{c}_i+s_i\mathbf{e}_i
+        +a\,\mathbf{u}(\varphi_i)+b\,\mathbf{u}(\psi_i)
+      \]
+      \textbf{Atuação e alcance}
+      \[
+        s_i=\mathbf{e}_i^T(\mathbf{p}+\mathbf{d}_i),\qquad
+        |a-b|\leq\rho_i\leq a+b
+      \]
+      \begin{block}{Consequências}
+        \scriptsize
+        \begin{itemize}
+          \item $\mathbf{J}=\mathbf{I}$: $\kappa=1$, $w=1$;
+          \item singularidades passivas: $\det\mathbf{A}_i=ab\sin\gamma_i$;
+          \item $\sigma_i=\pm1$ permanece fixo para evitar a singularidade.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------- 10. Dinâmica e atuadores (1:30) ----------
+\begin{frame}{Modelo dinâmico e dimensionamento dos atuadores}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      Lagrange, com $\mathbf{J}=\mathbf{I}$:
+      \[ \mathbf{F}=\mathbf{M}(\mathbf{p})\ddot{\mathbf{p}}+\mathbf{h}+\nabla V-\mathbf{f}_c \]
+      \small
+      \begin{itemize}
+        \item corpos: cursor, elo $L_1$, manivelas, plataforma (massas de chapas e perfis de mercado);
+        \item verificado por balanço de energia (erro $10^{-4}$ W);
+        \item mola a gás no eixo $Z$ ($F_1=170$ N): força máxima cai de 597 para 416 N.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+         & $X$ & $Y$ & $Z$ \\
+        \midrule
+        Força máx. + corte (N) & 326 & 359 & 416 \\
+        Motor & NEMA 23 & NEMA 23 & NEMA 34 \\
+        Torque (N$\cdot$m) & 0,86 & 0,95 & 1,10 \\
+        Utilização & 58\% & 64\% & 26\% \\
+        \bottomrule
+      \end{tabular}\\[6pt]
+      Fuso de esferas 10 mm, $\eta=0{,}9$, $C_s=1{,}5$, 500 rpm.\\[4pt]
+      \alert{Atuação viável} com motores de passo de mercado.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------- 11. Espaço de trabalho (1:30) ----------
+\begin{frame}{Espaço de trabalho}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \small
+      Ponto viável se:
+      \begin{enumerate}
+        \item cursos respeitados;
+        \item alcance: $|a-b|\leq\rho_i\leq a+b$;
+        \item $|\sin\gamma_i|\geq\sin20^\circ$;
+        \item folga $\geq80$ mm entre braços.
+      \end{enumerate}
+      \vspace{2pt}
+      Busca aleatória com refino local: $a=300$, $b=350$ mm.\\[4pt]
+      \alert{99,97\%} da caixa $300\times300\times150$ mm (ramo $\sigma_1=+1$).
+    \end{column}
+    \begin{column}{0.65\textwidth}
+      \includegraphics[width=\textwidth]{fig_espaco_trabalho.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------- 12. Interferências (1:45) ----------
+\begin{frame}{Interferências: o CAD muda a conclusão}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \centering
+      \includegraphics[width=0.86\textwidth]{cad_s1.png}\\
+      {\scriptsize CAD, $\sigma_1=+1$}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      \includegraphics[width=0.86\textwidth]{cad_s-1.png}\\
+      {\scriptsize CAD, $\sigma_1=-1$}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      \includegraphics[width=0.86\textwidth]{fresadora_3d_geogebra_s1-1.png}\\
+      {\scriptsize GeoGebra, $\sigma_1=-1$: braço 2 $\times$ guia 3}
+    \end{column}
+  \end{columns}
+  \vspace{0.05cm}
+  \scriptsize
+  \begin{tabular}{@{}p{0.12\textwidth}p{0.22\textwidth}p{0.18\textwidth}p{0.40\textwidth}@{}}
+    \toprule
+    \textbf{Ramo} & \textbf{Cobertura pré-colisão} & \textbf{Pontos viáveis} & \textbf{Limitação observada} \\
+    \midrule
+    $\sigma_1=+1$ & 99,97\% & 1\,623 / 15\,376 & Braço 1 cruza a peça ilustrativa \\
+    $\sigma_1=-1$ & 36,05\% & 30 / 15\,376 & Região restrita; guia 3 com folga crítica \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ---------- 13. Índices (1:45) ----------
+\begin{frame}{Índices de desempenho}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      \scriptsize
+      \begin{tabular}{@{}p{0.43\linewidth}ccc@{}}
+        \toprule
+        \textbf{Índice} & \textbf{Mín.} & \textbf{Méd.} & \textbf{Máx.} \\
+        \midrule
+        $\kappa(\mathbf{J})$, $w$ & 1 & 1 & 1 \\
+        $\min_i|\sin\gamma_i|$ & 0,378 & 0,753 & 0,988 \\
+        Deslocamento sob 200 N ($\mu$m) & 150,6 & 186,3 & 191,6 \\
+        \bottomrule
+      \end{tabular}
+      \vspace{0.18cm}
+      \begin{block}{Rigidez limitante}
+        \scriptsize
+        $k_{\min}=1{,}04$ N/$\mu$m; para limitar a 20 $\mu$m, a força admissível é $\approx21$ N.
+      \end{block}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\textwidth]{fig_indices.png}
+    \end{column}
+  \end{columns}
+  \vspace{0.1cm}
+  {\small A \alert{rigidez} é o índice limitante: o perfil adotado deflete 192 $\mu$m sob 200 N; aumentar a seção eleva o torque exigido.}
+\end{frame}
+
+% ---------- 14. Perfil das manivelas (0:45) ----------
+\begin{frame}{Compromisso entre rigidez e torque}
+  \small
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{Perfil de aço} & \textbf{$EI$ (N$\cdot$m$^2$)} & \textbf{Deflexão máx. a 200 N} & \textbf{Uso NEMA 23} \\
+    \midrule
+    $30\times30\times1{,}5$ mm & 4\,875 & 1\,992 $\mu$m & 51\% \\
+    \textbf{$40\times80\times2{,}0$ mm (adotado)} & \textbf{81\,845} & \textbf{192 $\mu$m} & \textbf{64\%} \\
+    $40\times80\times3{,}0$ mm & 117\,292 & 138 $\mu$m & 73\% \\
+    $50\times100\times3{,}0$ mm & 235\,450 & 72 $\mu$m & 80\% \\
+    $60\times120\times3{,}0$ mm & 414\,341 & 44 $\mu$m & 88\% \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.3cm}
+  \begin{block}{Resultado}
+    O perfil adotado mantém o uso dos NEMA 23 abaixo do limite de 70\%, mas não atende à meta de 20 $\mu$m. Perfis mais rígidos reduzem a deflexão e ultrapassam esse limite.
+  \end{block}
+\end{frame}
+
+% ---------- 15. Trajeto (1:15) ----------
+\begin{frame}{Trajeto de exemplo: bolso em zigue-zague}
+  \begin{columns}[T]
+    \begin{column}{0.62\textwidth}
+      \includegraphics[width=\textwidth]{fig_trajeto.png}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      Bolso $140\times80$ mm em $z=100$ mm, avanço 5 m/min.
+      \begin{itemize}
+        \item duração 11,4 s; $a_{\max}=0{,}54$ m/s$^2$;
+        \item $\min|\sin\gamma_i|=0{,}73$: longe das singularidades;
+        \item forças $\leq 67$ N (torque $\sim12\%$ do NEMA 23);
+        \item deslocamento $\approx 47\,\mu$m sob 50 N.
+      \end{itemize}
+      Frequências naturais de 32 a 56 Hz $\Rightarrow$ limitar acelerações a 1--2 m/s$^2$.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------- 16. Conclusões (1:30) ----------
+\begin{frame}{Conclusões}
+  \begin{block}{Metodologia}
+    Da função ao mecanismo: $M$ $\rightarrow$ $\delta$ $\rightarrow$ conectividades $\rightarrow$ enumeração $\rightarrow$ verificação. A arquitetura $\arq$ atende aos requisitos ($M=3$, 3D, cadeia fechada) com $\mathbf{J}=\mathbf{I}$.
+  \end{block}
+  \begin{block}{Resultado do candidato}
+    \begin{itemize}
+      \item cinemática e atuação atendem com folga;
+      \item \alert{rigidez} abaixo da meta (20 $\mu$m sob 200 N);
+      \item interferências reduzem o espaço fisicamente utilizável.
+    \end{itemize}
+  \end{block}
+  \textbf{Próximos passos:} revisar a geometria (guia 3, folgas, estrutura); testar $\delta=4$ (pernas carregadas axialmente, maior rigidez); CAD com seções reais.
+\end{frame}
+
+% ---------- 17. Encerramento ----------
+\begin{frame}[plain]
+  \vfill
+  \begin{center}
+    {\color{usp}\Huge\bfseries Obrigado!}\\[0.6cm]
+    {\large Perguntas?}\\[0.8cm]
+    \includegraphics[height=1cm]{imagens/usp-logo-png-1.png}\hspace{1cm}
+    \includegraphics[height=1cm]{imagens/Logo_Escola-Politecnica-Minerva-sem-fundo.png}
+  \end{center}
+  \vfill
+\end{frame}
+
+\end{document}

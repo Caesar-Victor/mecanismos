@@ -215,6 +215,76 @@ def create_platform(doc, group, point, axes):
     )
 
 
+def create_universal_joint(doc, group, name, center, axis_a, axis_b):
+    half_length = 14.0
+    radius = 6.0
+    first = Part.makeCylinder(
+        radius, 2.0 * half_length, center - axis_a * half_length, axis_a
+    )
+    second = Part.makeCylinder(
+        radius, 2.0 * half_length, center - axis_b * half_length, axis_b
+    )
+    shape = first.fuse(second).fuse(Part.makeSphere(9.0, center))
+    add_feature(
+        doc, group, name, "Junta universal {} (esquematica)".format(name[-1]),
+        shape, (0.72, 0.74, 0.77),
+    )
+
+
+def create_spindle_drive(doc, group, point, axes):
+    x_axis, _, z_axis = axes
+    motor_center = vector((-200.0, 150.0, -205.0))
+    motor_base = vector((-245.0, 105.0, -260.0))
+    motor_top = -165.0
+    joint_height = 350.0
+    spindle_top = point + z_axis * 200.0
+    first_joint = vector((-200.0, 150.0, joint_height))
+    second_joint = vector((150.0, 150.0, joint_height))
+
+    add_box(
+        doc, group, "SpindleMotorMount", "Base do motor principal",
+        motor_base, (90.0, 90.0, 15.0), (0.28, 0.30, 0.33),
+    )
+    add_feature(
+        doc, group, "SpindleMotor", "Motor principal (fixo na base; esquematico)",
+        Part.makeCylinder(40.0, 80.0, motor_center - z_axis * 40.0, z_axis),
+        (0.90, 0.48, 0.16),
+    )
+    add_feature(
+        doc, group, "DriveShaftVertical", "Eixo de transmissao vertical (esquematico)",
+        Part.makeCylinder(
+            8.0, joint_height - motor_top,
+            vector((-200.0, 150.0, motor_top)), z_axis,
+        ),
+        (0.74, 0.76, 0.79),
+    )
+
+    create_universal_joint(
+        doc, group, "UniversalJoint1", first_joint, z_axis, x_axis
+    )
+    create_universal_joint(
+        doc, group, "UniversalJoint2", second_joint, x_axis, z_axis
+    )
+
+    outer_start = vector((-200.0, 150.0, joint_height))
+    inner_start = vector((-55.0, 150.0, joint_height))
+    add_feature(
+        doc, group, "TelescopicShaftOuter", "Eixo telescopico - tubo externo",
+        Part.makeCylinder(12.0, 175.0, outer_start, x_axis),
+        (0.62, 0.65, 0.68),
+    )
+    add_feature(
+        doc, group, "TelescopicShaftInner", "Eixo telescopico - tubo deslizante",
+        Part.makeCylinder(8.0, 190.0, inner_start, x_axis),
+        (0.82, 0.83, 0.84),
+    )
+    add_feature(
+        doc, group, "SpindleDriveOutput", "Acoplamento ao fuso da ferramenta",
+        Part.makeCylinder(8.0, 20.0, spindle_top, z_axis),
+        (0.74, 0.76, 0.79),
+    )
+
+
 def output_path():
     macro_file = globals().get("__file__")
     if macro_file:
@@ -242,6 +312,7 @@ def build_model():
         ("Carros", "Carros deslizantes"),
         ("Bracos", "Bracos e paralelogramos"),
         ("Plataforma", "Plataforma e ferramenta"),
+        ("Transmissao", "Motor principal e transmissao ao fuso"),
         ("MesaPeca", "Mesa e peca ilustrativas"),
         ("Envelope", "Envelope de trabalho"),
     ):
@@ -332,6 +403,7 @@ def build_model():
         Part.makeCylinder(25.0, 150.0, point + tool_axis * 50.0, tool_axis),
         (0.66, 0.68, 0.72),
     )
+    create_spindle_drive(doc, groups["Transmissao"], point, axes)
 
     stock_corner, stock_dimensions = STOCK
     add_box(
@@ -366,7 +438,9 @@ def build_model():
         )
 
     if Gui is not None and App.GuiUp:
-        for group_name in ("Guias", "Carros", "Bracos", "Plataforma", "MesaPeca"):
+        for group_name in (
+            "Guias", "Carros", "Bracos", "Plataforma", "Transmissao", "MesaPeca"
+        ):
             view_group = Gui.activeDocument().getObject(group_name)
             if view_group is not None:
                 view_group.Visibility = True
@@ -382,8 +456,8 @@ def build_model():
     print(
         "Aviso: esta e uma configuracao candidata triada ao longo do percurso, "
         "nao uma validacao de fabricacao. Guias, motores, ferramenta, perfis, "
-        "conectores e plataforma sao esquematicos; mancais, fixacoes e "
-        "interferencias em movimento ainda exigem validacao."
+        "conectores, plataforma e transmissao do fuso sao esquematicos; "
+        "mancais, fixacoes e interferencias em movimento ainda exigem validacao."
     )
     return doc
 
