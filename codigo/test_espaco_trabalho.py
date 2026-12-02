@@ -7,8 +7,10 @@ from espaco_trabalho import (
     _segmento_intersecta_caixa,
     diagnosticar_interferencias,
     cobertura,
+    avaliar,
     levantar,
     parametros_projeto,
+    sintetizar_parametros,
 )
 
 
@@ -60,6 +62,20 @@ class TestDiagnosticoInterferencias(unittest.TestCase):
 
         self.assertGreater(coberturas[1], 0.99)
         self.assertLess(coberturas[-1], 0.40)
+
+    def test_grade_vetorizada_corresponde_a_avaliacao_ponto_a_ponto(self):
+        par = parametros_projeto()
+        xs, ys, zs, mask, _ = levantar(par, passo=30.0)
+        for ix, x in enumerate(xs):
+            for iy, y in enumerate(ys):
+                for iz, z in enumerate(zs):
+                    self.assertEqual(mask[ix, iy, iz], avaliar(np.array([x, y, z]), par)[0])
+
+    def test_sintese_local_nao_reduz_cobertura(self):
+        _, cobertura_inicial, cobertura_final = sintetizar_parametros(
+            seed=1, iteracoes=2, passo_busca=60.0, passo_validacao=60.0
+        )
+        self.assertGreaterEqual(cobertura_final, cobertura_inicial)
 
 
 if __name__ == "__main__":

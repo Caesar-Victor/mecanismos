@@ -5,7 +5,7 @@ Figuras do mecanismo 3-P_PaPa (PMR 5245):
   fig_trajeto   - trajeto de exemplo (bolso em zigue-zague): caminho, coordenadas
                   dos atuadores, afastamento das singularidades e forças.
 
-Usa as dimensões de espaco_trabalho.parametros_projeto() e os modelos
+Usa as dimensões de espaco_trabalho.sintetizar_parametros() e os modelos
 cinemático e dinâmico (mesma pasta).
 """
 from pathlib import Path
@@ -235,7 +235,7 @@ def figura_trajeto(par, nome="fig_trajeto", F_corte=50.0):
 
 
 if __name__ == "__main__":
-    par = et.parametros_projeto()
+    par, _, _ = et.sintetizar_parametros()
     figura_maquina(par, np.array([150.0, 150.0, 75.0]))
     figura_pecas(par)
     r = figura_trajeto(par)

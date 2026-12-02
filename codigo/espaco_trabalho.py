@@ -21,10 +21,10 @@ FOLGA = 80.0                     # mm, distância mínima entre eixos de braços
 TOLERANCIA_GEOMETRICA = 1e-9    # mm, para comparações de interseção
 
 def parametros_projeto() -> Params:
-    """Dimensões obtidas na síntese paramétrica (mm).
+    """Geometria de referência (mm), usada como ponto inicial da síntese.
 
-    Busca aleatória com refino local, maximizando a cobertura da caixa de
-    300 x 300 x 150 mm com braços limitados a 360 mm e bases a 300 mm do volume.
+    A busca aleatória com refino local é executada por sintetizar_parametros().
+    A geometria respeita braços limitados a 360 mm e bases a 300 mm do volume.
     c[i]: posição lateral do trilho i; d[i]: fixação da cadeia i na plataforma,
     relativa à ponta da ferramenta. Os cursos incluem o deslocamento d[i][i].
     """
@@ -209,15 +209,14 @@ def levantar(par: Params, passo=10.0, folga_regiao=0.0):
     xs = np.arange(lim[0, 0], lim[0, 1] + 1e-9, passo)
     ys = np.arange(lim[1, 0], lim[1, 1] + 1e-9, passo)
     zs = np.arange(lim[2, 0], lim[2, 1] + 1e-9, passo)
-    mask = np.zeros((len(xs), len(ys), len(zs)), bool)
-    motivos = {}
-    for ix, x in enumerate(xs):
-        for iy, y in enumerate(ys):
-            for iz, z in enumerate(zs):
-                ok, m = avaliar(np.array([x, y, z]), par)
-                mask[ix, iy, iz] = ok
-                if not ok:
-                    motivos[m] = motivos.get(m, 0) + 1
+    pontos = np.stack(np.meshgrid(xs, ys, zs, indexing="ij"), axis=-1).reshape(-1, 3)
+    viaveis, motivos_pontos = _avaliar_pontos(par, pontos)
+    mask = viaveis.reshape((len(xs), len(ys), len(zs)))
+    motivos = {
+        motivo: int(np.count_nonzero(motivos_pontos == motivo))
+        for motivo in ("curso", "alcance", "singularidade", "interferência")
+        if np.any(motivos_pontos == motivo)
+    }
     return xs, ys, zs, mask, motivos
 
 
@@ -230,8 +229,175 @@ def cobertura(xs, ys, zs, mask, caixa=((0, 300), (0, 300), (0, 150))):
     return sub.mean(), sub.size
 
 
+def _vetor_geometria(par):
+    trilhos = [par.c[i, j] for i in range(3) for j in range(3) if i != j]
+    return np.array([par.a, par.b, *trilhos, *par.d.ravel()], dtype=float)
+
+
+def _geometria_do_vetor(vetor, referencia):
+    par = Params(a=referencia.a, b=referencia.b, c=referencia.c.copy(),
+                 d=referencia.d.copy(), s_lim=referencia.s_lim.copy(),
+                 sigma=referencia.sigma.copy())
+    par.a, par.b = vetor[:2]
+    k = 2
+    for i in range(3):
+        for j in range(3):
+            if i != j:
+                par.c[i, j] = vetor[k]
+                k += 1
+    par.d = vetor[k:].reshape(3, 3).copy()
+    cursos = np.array([300.0, 300.0, 150.0])
+    par.s_lim = np.column_stack((np.diag(par.d), np.diag(par.d) + cursos))
+    return par
+
+
+def _geometria_admissivel(par, referencia, amplitudes):
+    vetor = _vetor_geometria(par)
+    centro = _vetor_geometria(referencia)
+    if np.any(np.abs(vetor - centro) > amplitudes + 1e-9):
+        return False
+    if min(par.a, par.b) <= 0 or max(par.a, par.b) > 360:
+        return False
+    limites = np.array([300.0, 300.0, 150.0])
+    for i in range(3):
+        u, v = plano(i)
+        dist_u = max(0.0, -par.c[i, u], par.c[i, u] - limites[u])
+        dist_v = max(0.0, -par.c[i, v], par.c[i, v] - limites[v])
+        if np.hypot(dist_u, dist_v) > 300.0:
+            return False
+    return True
+
+
+def _dist_segmentos_lote(p1, q1, p2, q2):
+    d1, d2, r = q1 - p1, q2 - p2, p1 - p2
+    a = np.einsum("ij,ij->i", d1, d1)
+    e = np.einsum("ij,ij->i", d2, d2)
+    b = np.einsum("ij,ij->i", d1, d2)
+    c = np.einsum("ij,ij->i", d1, r)
+    f = np.einsum("ij,ij->i", d2, r)
+    den = a * e - b**2
+    s = np.divide(b * f - c * e, den, out=np.zeros_like(den), where=den > 1e-12)
+    s = np.clip(s, 0.0, 1.0)
+    t = (b * s + f) / e
+    abaixo, acima = t < 0.0, t > 1.0
+    t = np.where(abaixo, 0.0, np.where(acima, 1.0, t))
+    s_baixo = np.clip(-c / a, 0.0, 1.0)
+    s_acima = np.clip((b - c) / a, 0.0, 1.0)
+    s = np.where(abaixo, s_baixo, np.where(acima, s_acima, s))
+    delta = (p1 + s[:, None] * d1) - (p2 + t[:, None] * d2)
+    return np.linalg.norm(delta, axis=1)
+
+
+def _avaliar_pontos(par, pontos):
+    motivos = np.full(len(pontos), "", dtype=object)
+    segmentos = []
+
+    for i in range(3):
+        u, v = plano(i)
+        q = pontos + par.d[i] - par.c[i]
+        s = q[:, i]
+        rho = np.hypot(q[:, u], q[:, v])
+        cg = (rho**2 - par.a**2 - par.b**2) / (2.0 * par.a * par.b)
+        alcancavel = (np.abs(cg) <= 1.0) & (rho >= abs(par.a - par.b)) & (rho <= par.a + par.b)
+        gamma = par.sigma[i] * np.arccos(np.clip(cg, -1.0, 1.0))
+        phi = np.arctan2(q[:, v], q[:, u]) - np.arctan2(
+            par.b * np.sin(gamma), par.a + par.b * np.cos(gamma)
+        )
+        base = par.c[i] + s[:, None] * E[i]
+        cotovelo = base + par.a * (
+            np.cos(phi)[:, None] * E[u] + np.sin(phi)[:, None] * E[v]
+        )
+        fixacao = pontos + par.d[i]
+        segmentos.append(((base, cotovelo), (cotovelo, fixacao)))
+        dentro_curso = (s >= par.s_lim[i, 0]) & (s <= par.s_lim[i, 1])
+        longe_singularidade = np.abs(np.sin(gamma)) >= np.sin(GAMMA_MIN)
+        motivos[(motivos == "") & ~dentro_curso] = "curso"
+        motivos[(motivos == "") & ~alcancavel] = "alcance"
+        motivos[(motivos == "") & ~longe_singularidade] = "singularidade"
+
+    for i in range(3):
+        for j in range(i + 1, 3):
+            for inicio_i, fim_i in segmentos[i]:
+                for inicio_j, fim_j in segmentos[j]:
+                    dist = _dist_segmentos_lote(inicio_i, fim_i, inicio_j, fim_j)
+                    colisoes = (motivos == "") & (dist < FOLGA)
+                    motivos[colisoes] = "interferência"
+
+    return motivos == "", motivos
+
+
+def _pontos_viaveis(par, passo):
+    limites = np.array([300.0, 300.0, 150.0])
+    eixos = [np.arange(0.0, limite + 1e-9, passo) for limite in limites]
+    pontos = np.stack(np.meshgrid(*eixos, indexing="ij"), axis=-1).reshape(-1, 3)
+    viaveis, _ = _avaliar_pontos(par, pontos)
+    return int(viaveis.sum()), len(pontos)
+
+
+def sintetizar_parametros(seed=0, iteracoes=32, passo_busca=30.0,
+                          passo_validacao=10.0):
+    """Otimiza localmente a cobertura, partindo da geometria de referência.
+
+    Explora comprimentos em uma vizinhança de 60 mm e posições de trilho/fixação
+    em uma vizinhança de 100 mm, com dimensões arredondadas ao milímetro. Faz
+    busca aleatória e refino coordenado em uma grade mais grossa; só substitui
+    a referência se a cobertura melhorar na grade final de validação.
+    Devolve (parâmetros, pontos viáveis iniciais, pontos viáveis finais).
+    """
+    if iteracoes < 0 or passo_busca <= 0 or passo_validacao <= 0:
+        raise ValueError("iteracoes deve ser não negativo e os passos positivos")
+
+    referencia = parametros_projeto()
+    centro = _vetor_geometria(referencia)
+    amplitudes = np.array([60.0, 60.0] + [100.0] * (len(centro) - 2))
+    limites_inf = centro - amplitudes
+    limites_sup = centro + amplitudes
+    limites_inf[:2] = np.maximum(limites_inf[:2], 1.0)
+    limites_sup[:2] = np.minimum(limites_sup[:2], 360.0)
+    rng = np.random.default_rng(seed)
+
+    melhor = referencia
+    melhor_vetor = centro.copy()
+    melhor_score, _ = _pontos_viaveis(melhor, passo_busca)
+    melhor_dist = 0.0
+
+    def considerar(vetor):
+        nonlocal melhor, melhor_vetor, melhor_score, melhor_dist
+        vetor = np.rint(vetor)
+        candidato = _geometria_do_vetor(vetor, referencia)
+        if not _geometria_admissivel(candidato, referencia, amplitudes):
+            return
+        score, _ = _pontos_viaveis(candidato, passo_busca)
+        dist = np.linalg.norm((vetor - centro) / amplitudes)
+        if score > melhor_score or (score == melhor_score and dist < melhor_dist):
+            melhor, melhor_vetor = candidato, vetor.copy()
+            melhor_score, melhor_dist = score, dist
+
+    for _ in range(iteracoes):
+        vetor = centro.copy()
+        n_alteracoes = int(rng.integers(1, 5))
+        indices = rng.choice(len(vetor), size=n_alteracoes, replace=False)
+        vetor[indices] += rng.normal(0.0, amplitudes[indices] / 2.0)
+        vetor = np.clip(vetor, limites_inf, limites_sup)
+        considerar(vetor)
+
+    for passo in (30.0, 15.0, 7.5):
+        for indice in rng.permutation(len(melhor_vetor)):
+            for sinal in (-1.0, 1.0):
+                vetor = melhor_vetor.copy()
+                vetor[indice] += sinal * passo
+                vetor = np.clip(vetor, limites_inf, limites_sup)
+                considerar(vetor)
+
+    pontos_iniciais, _ = _pontos_viaveis(referencia, passo_validacao)
+    pontos_candidato, _ = _pontos_viaveis(melhor, passo_validacao)
+    if pontos_candidato <= pontos_iniciais:
+        return referencia, pontos_iniciais, pontos_iniciais
+    return melhor, pontos_iniciais, pontos_candidato
+
+
 if __name__ == "__main__":
-    par = parametros_projeto()
+    par, _, _ = sintetizar_parametros()
     xs, ys, zs, mask, motivos = levantar(par, passo=10.0)
     frac, n = cobertura(xs, ys, zs, mask)
     print(f"pontos avaliados: {mask.size}; viáveis: {mask.sum()}")

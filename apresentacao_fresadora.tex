@@ -319,29 +319,63 @@
   \end{columns}
 \end{frame}
 
-% ---------- 10. Dinâmica e atuadores (1:30) ----------
+% ---------- 10. Rotinas Python (1:00) ----------
+\begin{frame}{Análises numéricas em Python: organização dos programas}
+  \footnotesize
+  \begin{block}{Fluxo de análise}
+    Parâmetros geométricos $\rightarrow$ varredura do espaço de trabalho
+    $\rightarrow$ verificações cinemáticas e dinâmicas $\rightarrow$ índices,
+    dimensionamento e figuras.
+  \end{block}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Modelos e geometria}
+        \scriptsize
+        \begin{itemize}
+          \item \texttt{modelo\_cinematico.py}: cinemática inversa/direta, fechamento e jacobiano;
+          \item \texttt{espaco\_trabalho.py}: grade de pontos, alcance, singularidades e interferências;
+          \item \texttt{massas.py}: estimativa das massas de chapas e perfis.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Cálculos e resultados}
+        \scriptsize
+        \begin{itemize}
+          \item \texttt{modelo\_dinamico.py}: forças, gravidade, mola e torque;
+          \item \texttt{indices.py} e \texttt{selecao\_motor\_perfil.py}: rigidez, singularidades e comparação de componentes;
+          \item \texttt{projeto\_final.py}: síntese local e análises finais; \texttt{figuras\_mecanismo.py}: figuras e trajetória.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{-2pt}
+  {\scriptsize Scripts de projeto repetem a busca determinística antes de analisar; módulos-base têm checagens próprias. Saídas: métricas no terminal e figuras PNG. Ex.: \texttt{python codigo/projeto\_final.py}.}
+\end{frame}
+
+% ---------- 11. Dinâmica e atuadores (1:30) ----------
 \begin{frame}{Modelo dinâmico e dimensionamento dos atuadores}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
-      Lagrange, com $\mathbf{J}=\mathbf{I}$:
+      Python ($\mathbf{J}=\mathbf{I}$):
       \[ \mathbf{F}=\mathbf{M}(\mathbf{p})\ddot{\mathbf{p}}+\mathbf{h}+\nabla V-\mathbf{f}_c \]
       \small
       \begin{itemize}
         \item corpos: cursor, elo $L_1$, manivelas, plataforma (massas de chapas e perfis de mercado);
         \item verificado por balanço de energia (erro $10^{-4}$ W);
-        \item mola a gás no eixo $Z$ ($F_1=170$ N): força máxima cai de 597 para 416 N.
+        \item mola a gás no eixo $Z$ ($F_1=170$ N): força máxima cai de 578 para 395 N.
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \small
+      \tiny
       \begin{tabular}{@{}lccc@{}}
         \toprule
          & $X$ & $Y$ & $Z$ \\
         \midrule
-        Força máx. + corte (N) & 326 & 359 & 416 \\
+        Força máx. + corte (N) & 326 & 359 & 395 \\
         Motor & NEMA 23 & NEMA 23 & NEMA 34 \\
-        Torque (N$\cdot$m) & 0,86 & 0,95 & 1,10 \\
-        Utilização & 58\% & 64\% & 26\% \\
+        Torque (N$\cdot$m) & 0,86 & 0,95 & 1,05 \\
+        Utilização & 58\% & 64\% & 25\% \\
         \bottomrule
       \end{tabular}\\[6pt]
       Fuso de esferas 10 mm, $\eta=0{,}9$, $C_s=1{,}5$, 500 rpm.\\[4pt]
@@ -350,12 +384,12 @@
   \end{columns}
 \end{frame}
 
-% ---------- 11. Espaço de trabalho (1:30) ----------
+% ---------- 12. Espaço de trabalho (1:30) ----------
 \begin{frame}{Espaço de trabalho}
   \begin{columns}[T]
     \begin{column}{0.33\textwidth}
       \small
-      Ponto viável se:
+      Python: viável se:
       \begin{enumerate}
         \item cursos respeitados;
         \item alcance: $|a-b|\leq\rho_i\leq a+b$;
@@ -364,7 +398,7 @@
       \end{enumerate}
       \vspace{2pt}
       Busca aleatória com refino local: $a=300$, $b=350$ mm.\\[4pt]
-      \alert{99,97\%} da caixa $300\times300\times150$ mm (ramo $\sigma_1=+1$).
+      \alert{99,99\%} da caixa $300\times300\times150$ mm: 15\,374/15\,376 pontos (ramo $\sigma_1=+1$).
     \end{column}
     \begin{column}{0.65\textwidth}
       \includegraphics[width=\textwidth]{fig_espaco_trabalho.png}
@@ -372,7 +406,7 @@
   \end{columns}
 \end{frame}
 
-% ---------- 12. Interferências (1:45) ----------
+% ---------- 13. Interferências (1:45) ----------
 \begin{frame}{Interferências: o CAD muda a conclusão}
   \begin{columns}[T]
     \begin{column}{0.32\textwidth}
@@ -397,13 +431,14 @@
     \toprule
     \textbf{Ramo} & \textbf{Cobertura pré-colisão} & \textbf{Pontos viáveis} & \textbf{Limitação observada} \\
     \midrule
-    $\sigma_1=+1$ & 99,97\% & 1\,623 / 15\,376 & Braço 1 cruza a peça ilustrativa \\
+    $\sigma_1=+1$ & 99,99\% & 1\,623 / 15\,376 & Braço 1 cruza a peça ilustrativa \\
     $\sigma_1=-1$ & 36,05\% & 30 / 15\,376 & Região restrita; guia 3 com folga crítica \\
     \bottomrule
   \end{tabular}
+  \par{\scriptsize Python: contagens; CAD/GeoGebra: imagens.}
 \end{frame}
 
-% ---------- 13. Índices (1:45) ----------
+% ---------- 14. Índices (1:45) ----------
 \begin{frame}{Índices de desempenho}
   \begin{columns}[T]
     \begin{column}{0.40\textwidth}
@@ -413,7 +448,7 @@
         \textbf{Índice} & \textbf{Mín.} & \textbf{Méd.} & \textbf{Máx.} \\
         \midrule
         $\kappa(\mathbf{J})$, $w$ & 1 & 1 & 1 \\
-        $\min_i|\sin\gamma_i|$ & 0,378 & 0,753 & 0,988 \\
+        $\min_i|\sin\gamma_i|$ & 0,387 & 0,768 & 0,991 \\
         Deslocamento sob 200 N ($\mu$m) & 150,6 & 186,3 & 191,6 \\
         \bottomrule
       \end{tabular}
@@ -428,10 +463,10 @@
     \end{column}
   \end{columns}
   \vspace{0.1cm}
-  {\small A \alert{rigidez} é o índice limitante: o perfil adotado deflete 192 $\mu$m sob 200 N; aumentar a seção eleva o torque exigido.}
+  {\small Python: \alert{rigidez} limita; o perfil adotado deflete 192 $\mu$m sob 200 N. Seções maiores exigem mais torque.}
 \end{frame}
 
-% ---------- 14. Perfil das manivelas (0:45) ----------
+% ---------- 15. Perfil das manivelas (0:45) ----------
 \begin{frame}{Compromisso entre rigidez e torque}
   \small
   \begin{tabular}{@{}lccc@{}}
@@ -449,10 +484,11 @@
   \begin{block}{Resultado}
     O perfil adotado mantém o uso dos NEMA 23 abaixo do limite de 70\%, mas não atende à meta de 20 $\mu$m. Perfis mais rígidos reduzem a deflexão e ultrapassam esse limite.
   \end{block}
+  \par{\scriptsize Comparação em Python: \texttt{selecao\_motor\_perfil.py} e \texttt{indices.py}.}
 \end{frame}
 
-% ---------- 15. Trajeto (1:15) ----------
-\begin{frame}{Trajeto de exemplo: bolso em zigue-zague}
+% ---------- 16. Trajeto (1:15) ----------
+\begin{frame}{Trajeto de exemplo em Python: bolso em zigue-zague}
   \begin{columns}[T]
     \begin{column}{0.62\textwidth}
       \includegraphics[width=\textwidth]{fig_trajeto.png}
@@ -471,7 +507,7 @@
   \end{columns}
 \end{frame}
 
-% ---------- 16. Conclusões (1:30) ----------
+% ---------- 17. Conclusões (1:30) ----------
 \begin{frame}{Conclusões}
   \begin{block}{Metodologia}
     Da função ao mecanismo: $M$ $\rightarrow$ $\delta$ $\rightarrow$ conectividades $\rightarrow$ enumeração $\rightarrow$ verificação. A arquitetura $\arq$ atende aos requisitos ($M=3$, 3D, cadeia fechada) com $\mathbf{J}=\mathbf{I}$.
@@ -486,7 +522,7 @@
   \textbf{Próximos passos:} revisar a geometria (guia 3, folgas, estrutura); testar $\delta=4$ (pernas carregadas axialmente, maior rigidez); CAD com seções reais.
 \end{frame}
 
-% ---------- 17. Encerramento ----------
+% ---------- 18. Encerramento ----------
 \begin{frame}[plain]
   \vfill
   \begin{center}

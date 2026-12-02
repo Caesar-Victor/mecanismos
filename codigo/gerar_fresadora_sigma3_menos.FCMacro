@@ -1,0 +1,16 @@
+# -*- coding: utf-8 -*-
+"""Gera o CAD com sigma1 = sigma3 = -1 e sigma2 = +1."""
+import os
+
+os.environ["FRESADORA_SIGMA1"] = "-1"
+os.environ["FRESADORA_SIGMA2"] = "1"
+os.environ["FRESADORA_SIGMA3"] = "-1"
+os.environ["FRESADORA_OUTPUT"] = "fresadora_3P_PaPa_sigma3_menos.FCStd"
+
+macro_dir = os.path.dirname(__file__)
+os.environ["FRESADORA_PREVIEW"] = os.path.join(
+    os.path.dirname(macro_dir), "imagens", "cad_s3-1.png"
+)
+macro_path = os.path.join(macro_dir, "gerar_fresadora.FCMacro")
+globals()["__file__"] = macro_path
+exec(compile(open(macro_path, "rb").read(), macro_path, "exec"), globals())

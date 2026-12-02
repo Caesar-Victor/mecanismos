@@ -28,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-Este trabalho apresenta um modelo passo a passo para sintetizar mecanismos que atendam a requisitos definidos. A metodologia inclui especificação da função, escolha dos pares e cadeias, síntese do tipo e paramétrica, levantamento do espaço de trabalho, avaliação cinemática e dinâmica e representação geométrica. A fresadora de bancada com três translações é apenas um exemplo ilustrativo escolhido por sua simplicidade, não o foco central do trabalho. No exemplo, a arquitetura $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ apresenta 99,97\% de cobertura cinemática em um ramo, mas interferências limitam seu espaço fisicamente utilizável. A rigidez estimada também não atende à meta de deflexão sob carga. Assim, o estudo demonstra como critérios verificáveis podem conduzir a uma decisão fundamentada e, quando necessário, à rejeição do candidato.
+Este trabalho apresenta um modelo passo a passo para sintetizar mecanismos que atendam a requisitos definidos. A metodologia inclui especificação da função, escolha dos pares e cadeias, síntese do tipo e paramétrica, levantamento do espaço de trabalho, avaliação cinemática e dinâmica e representação geométrica. A fresadora de bancada com três translações é apenas um exemplo ilustrativo escolhido por sua simplicidade, não o foco central do trabalho. No exemplo, a arquitetura $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ apresenta 99,99\% de cobertura cinemática no ramo de maior alcance, mas interferências limitam seu espaço fisicamente utilizável. A rigidez estimada também não atende à meta de deflexão sob carga. Assim, o estudo demonstra como critérios verificáveis podem conduzir a uma decisão fundamentada e, quando necessário, à rejeição do candidato.
 \end{abstract}
 
 \noindent\textbf{Palavras-chave:} síntese de mecanismos, cadeia cinemática fechada, mobilidade, conectividade, fresadora.
@@ -730,7 +730,7 @@ A verificação anterior usa o modelo cinemático preliminar com os parâmetros-
 \caption{Dimensões do mecanismo obtidas na síntese paramétrica.}
 \label{tab:dim}
 \small
-\begin{tabular}{@{}ll@{}}
+\begin{tabular}{@{}p{4.3cm}p{10cm}@{}}
 \toprule
 \textbf{Parâmetro} & \textbf{Valor} \\
 \midrule
@@ -738,14 +738,14 @@ Comprimento dos braços $a$, $b$ & 300 mm e 350 mm \\
 \linhafina
 Posição dos trilhos $\mathbf{c}_1$, $\mathbf{c}_2$, $\mathbf{c}_3$ & $(0,-170,-50)$, $(-50,0,-290)$, $(35,-130,0)$ mm \\
 \linhafina
-Fixações na plataforma $\mathbf{d}_1$, $\mathbf{d}_2$, $\mathbf{d}_3$ & $(-35,-80,50)$, $(-65,120,130)$, $(95,15,170)$ mm \\
+Fixações na plataforma $\mathbf{d}_1$, $\mathbf{d}_2$, $\mathbf{d}_3$ & $(-35,-80,69)$, $(-65,120,130)$, $(95,15,170)$ mm \\
 \linhafina
 Faixas de $s_1$, $s_2$, $s_3$ (cursos de 300, 300 e 150 mm) & $[-35,265]$, $[120,420]$ e $[170,320]$ mm \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Resultados.} Para o ramo $(\sigma_1,\sigma_2,\sigma_3)=(+1,+1,+1)$, 15\,372 dos 15\,376 pontos da grade satisfazem os critérios implementados, correspondendo a 99,97\% de cobertura cinemática. Os quatro pontos excluídos, em $(0,0,30)$, $(0,0,40)$, $(0,0,50)$ e $(10,0,30)$ mm, ficam no canto frontal esquerdo e são rejeitados por interferência entre braços. A Figura~\ref{fig:espaco} mostra cortes do espaço de trabalho geométrico: a caixa de usinagem fica contida nesses cortes, com folga da ordem de 10 mm nas regiões mais apertadas, em $x=300$ mm para $z=150$ mm e em $y=0$ para $z=0$. Esse resultado não inclui colisões com a peça, as guias ou a estrutura.
+\paragraph{Resultados.} Para o ramo $(\sigma_1,\sigma_2,\sigma_3)=(+1,+1,+1)$, 15\,374 dos 15\,376 pontos da grade satisfazem os critérios implementados, correspondendo a 99,99\% de cobertura cinemática. Os dois pontos excluídos, $(0,0,10)$ e $(0,0,20)$ mm, ficam no canto frontal esquerdo e são rejeitados por interferência entre braços. A Figura~\ref{fig:espaco} mostra cortes do espaço de trabalho geométrico: a caixa de usinagem fica contida nesses cortes, com folga da ordem de 10 mm nas regiões mais apertadas, em $x=300$ mm para $z=150$ mm e em $y=0$ para $z=0$. Esse resultado não inclui colisões com a peça, as guias ou a estrutura.
 
 \begin{figure}[ht]
 \centering
@@ -754,14 +754,14 @@ Faixas de $s_1$, $s_2$, $s_3$ (cursos de 300, 300 e 150 mm) & $[-35,265]$, $[120
 \label{fig:espaco}
 \end{figure}
 
-O modelo cinemático foi verificado novamente com as dimensões finais em 3075 pontos do espaço de trabalho: o erro da cinemática direta é nulo, o resíduo da equação de fechamento é de $1{,}7\times10^{-13}$ mm, o desvio do jacobiano em relação à identidade é de $2{,}5\times10^{-10}$ e o menor valor de $|\sin\gamma_i|$ é $0{,}378$, correspondente a $\gamma_i$ entre $22^\circ$ e $158^\circ$. O trilho do eixo $Y$, 290 mm abaixo do plano da mesa, exige uma estrutura que se estenda abaixo do volume de trabalho. Essa estrutura e as folgas reais ainda precisam ser verificadas em um modelo CAD detalhado.
+O modelo cinemático foi verificado novamente com as dimensões finais em 3075 pontos do espaço de trabalho: o erro da cinemática direta é nulo, o resíduo da equação de fechamento é de $1{,}7\times10^{-13}$ mm, o desvio do jacobiano em relação à identidade é de $2{,}5\times10^{-10}$ e o menor valor de $|\sin\gamma_i|$ é $0{,}387$, correspondente a $\gamma_i$ entre aproximadamente $23^\circ$ e $157^\circ$. O trilho do eixo $Y$, 290 mm abaixo do plano da mesa, exige uma estrutura que se estenda abaixo do volume de trabalho. A geometria foi representada em CAD 3D esquemático; estrutura, fixações e folgas reais ainda precisam de dimensionamento e verificação.
 
 \subsection{Representação do mecanismo}
 \label{sec:representacao}
 
 A Figura~\ref{fig:maquina} mostra a arquitetura $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ com as dimensões da Tabela~\ref{tab:dim}, com a ponta da ferramenta no centro do volume de usinagem. Cada cadeia tem um trilho (em cinza), um cursor, e dois paralelogramos em série, de 100 mm de largura, que ligam o cursor à plataforma; a plataforma é representada pela caixa que contém as três fixações, com a ferramenta pendente. A Figura~\ref{fig:pecas} mostra as peças do mecanismo e suas dimensões principais.
 
-Esta é uma representação esquemática no GeoGebra, não um modelo CAD paramétrico: os perfis, a estrutura e as folgas reais não estão modelados como sólidos.
+As Figuras~\ref{fig:maquina} e~\ref{fig:pecas} são esquemas gerados em Python/Matplotlib com a geometria sintetizada; não são modelos CAD. Os arquivos FreeCAD, por sua vez, contêm sólidos estáticos da arquitetura e dos perfis, mas não constituem uma montagem paramétrica de fabricação: mancais, fixações, estrutura e folgas reais continuam esquemáticos.
 
 \begin{figure}[ht]
 \centering
@@ -777,7 +777,7 @@ Esta é uma representação esquemática no GeoGebra, não um modelo CAD paramé
 \label{fig:pecas}
 \end{figure}
 
-Além da representação esquemática, foram gerados dois modelos CAD estáticos da mesma arquitetura, diferenciados pelo ramo de montagem da cadeia 1. A Figura~\ref{fig:cad-ramos} compara as configurações $\sigma_1=+1$ e $\sigma_1=-1$, mantendo $\sigma_2=\sigma_3=+1$. Os modelos ajudam a visualizar a mudança de posição do braço 1; por representarem uma única pose, não validam por si só a ausência de interferências ao longo de todo o movimento.
+Além da representação esquemática, foram gerados por macros Python do FreeCAD dois modelos CAD estáticos da geometria sintetizada, um para cada ramo de montagem da cadeia 1. Ambos usam $a=300$ mm, $b=350$ mm e as fixações da Tabela~\ref{tab:dim}, mantendo $\sigma_2=\sigma_3=+1$. A Figura~\ref{fig:cad-ramos} compara esses dois ramos em uma pose estática, com a ponta da ferramenta em $(150,150,130)$ mm. Também foi gerado um terceiro modelo com $(\sigma_1,\sigma_2,\sigma_3)=(-1,+1,-1)$ para visualizar os ramos negativos das cadeias 1 e 3; essa pose estática não substitui a análise completa de interferências ao longo do movimento.
 
 \begin{figure}[ht]
 \centering
@@ -795,49 +795,31 @@ Além da representação esquemática, foram gerados dois modelos CAD estáticos
 \label{fig:cad-ramos}
 \end{figure}
 
-As configurações de montagem também afetam as interferências. Na Figura~\ref{fig:colisoes}(a), com $\sigma_1=+1$, o braço 1 invade a caixa do volume de usinagem. Ao inverter o ramo da cadeia 1 ($\sigma_1=-1$), o ponto $M_1$ passa para a posição superior, mas a Figura~\ref{fig:colisoes}(b) mostra interferência do braço 2 com a guia do atuador 3. Portanto, escolher o ramo superior para $M_1$ não elimina todas as interferências do arranjo.
+Para verificar interferências, a função \texttt{diagnosticar\_interferencias} em \path{codigo/espaco_trabalho.py} reconstrói as barras e travessas dos paralelogramos como segmentos, testa sua interseção com uma caixa alinhada aos eixos e mede a distância dos braços 1 e 2 às linhas centrais da guia 3. A análise usa o bloco ilustrativo de $180\times120\times50$ mm, centralizado em $(130,140,125)$ mm, e os 1137 pontos do trajeto suavizado implementado em \path{codigo/figuras_mecanismo.py}; mantém $\sigma_2=\sigma_3=+1$. Não inclui a ferramenta, a plataforma nem os sólidos e folgas reais da estrutura.
 
-\begin{figure}[ht]
-\centering
-\begin{minipage}{0.48\textwidth}
-  \centering
-  \includegraphics[width=\linewidth]{fresadora_3d_geogebra}
-  \small (a) $\sigma_1=+1$: interferência do braço 1 com o volume de usinagem.
-\end{minipage}\hfill
-\begin{minipage}{0.48\textwidth}
-  \centering
-  \includegraphics[width=\linewidth]{fresadora_3d_geogebra_s1-1}
-  \small (b) $\sigma_1=-1$: interferência do braço 2 com a guia 3.
-\end{minipage}
-\caption{Configurações observadas no GeoGebra. As imagens indicam conflitos geométricos, mas não substituem a verificação de folgas com as seções reais dos perfis.}
-\label{fig:colisoes}
-\end{figure}
+Com $\sigma_1=+1$, os 1137 pontos satisfazem os critérios cinemáticos e de afastamento entre braços, mas barras ou travessas cruzam o bloco em 901 posições; a menor distância dos braços 1 e 2 à linha central da guia 3 é 102,3 mm. Com $\sigma_1=-1$, todos os pontos são alcançáveis, mas somente 281 satisfazem o afastamento mínimo de 80 mm entre braços; 212 pontos cruzam o bloco, e a menor distância à guia 3 entre as poses que passam esse critério é praticamente zero. Ao aproximar cada perfil $40\times80$ mm por uma esfera de raio circunscrito de 44,7 mm, 202 das 281 poses viáveis do ramo negativo apresentam interferência potencial com a guia. Essa aproximação é uma triagem conservadora, não substitui sólidos com as seções e folgas reais.
 
-Para verificar se o código poderia detectar esses conflitos, foi acrescentada a função \texttt{diagnosticar\_interferencias} em \texttt{codigo/espaco\_trabalho.py}. Ela reconstrói as barras e travessas dos paralelogramos como segmentos, testa sua interseção com uma caixa alinhada aos eixos e mede a distância dos braços 1 e 2 às duas linhas centrais da guia 3. O teste considera o bloco ilustrativo do GeoGebra, de $180\times120\times50$ mm, e a polilinha sem suavização do roteiro GeoGebra, amostrada em 1112 posições; mantém $\sigma_2=\sigma_3=+1$. Não inclui a seção real da guia, ferramenta, plataforma ou estrutura.
+Assim, nenhum dos dois ramos permite afirmar que a trajetória ilustrativa inteira seja usinável: no ramo positivo predominam os cruzamentos com a peça; no negativo, a maioria das poses falha no critério entre braços, além das colisões com a peça e a guia. O sinal $\sigma_1$ escolhe um ramo passivo, não é um comando independente dos motores, e a troca contínua entre ramos exigiria passar por uma configuração singular. A geometria ainda precisa ser revista para manter folga ao longo do movimento; reposicionar ou reduzir a guia 3, por exemplo, deve preservar o curso vertical de 150 mm.
 
-Com $\sigma_1=+1$, os 1112 pontos passam pelos critérios cinemáticos existentes, mas os eixos de barras/travessas cruzam o bloco em 756 posições; a menor distância dos braços 1 e 2 às linhas da guia 3 é 103,7 mm. Com $\sigma_1=-1$, 699 posições são rejeitadas pela folga mínima de 80 mm entre braços; das 413 restantes, 31 cruzam o bloco, e a menor distância à guia 3 entre as poses válidas cai para 0,2 mm. Ao aproximar cada perfil 40$\times$80 mm por uma esfera de raio circunscrito de 44,7 mm, o código também sinaliza interferência potencial com a guia em 273 dessas 413 posições. Essa aproximação é conservadora e serve para triagem, não substitui sólidos com as seções e folgas reais.
-
-Assim, nenhum dos dois ramos permite afirmar que a trajetória ilustrativa inteira seja usinável: no ramo positivo há cruzamentos com a peça; no negativo, além de cruzamentos e aproximação crítica à guia 3, a maior parte das amostras falha no critério entre braços. O sinal $\sigma_1$ escolhe um ramo passivo, não é um comando independente dos motores, e a troca contínua entre ramos exigiria passar por uma configuração singular. A geometria precisa ser revista para manter folga ao longo do movimento; reposicionar ou reduzir a guia 3, por exemplo, deve preservar o curso vertical de 150 mm.
-
-\paragraph{Espaços reais dos dois ramos.} A comparação foi repetida sobre a grade de 15\,376 pontos em $x,y,z\in[0,300]\times[0,300]\times[0,150]$, mantendo $\sigma_2=\sigma_3=+1$. O resultado da Tabela~\ref{tab:ramos} usa simultaneamente os limites de curso, o alcance dos braços, a singularidade, a folga entre cadeias, a peça ilustrativa de $180\times120\times50$ mm e a aproximação conservadora das guias.
+\paragraph{Espaços reais dos dois ramos.} A comparação foi repetida sobre a grade de 15\,376 pontos em $x,y,z\in[0,300]\times[0,300]\times[0,150]$, mantendo $\sigma_2=\sigma_3=+1$. A tabela separa os pontos que passam pelos critérios cinemáticos e entre braços daqueles que também ficam livres do bloco ilustrativo e da aproximação conservadora da guia. Para esta última, cada perfil é aproximado por uma esfera de raio 44,7 mm.
 
 \begin{table}[ht]
 \centering
-\caption{Comparação dos ramos obtidos pela configuração $\sigma_1=\pm1$.}
+\caption{Pontos viáveis na grade para os dois ramos da cadeia 1, antes e depois da triagem de interferências.}
 \label{tab:ramos}
 \small
-\begin{tabular}{@{}p{3.2cm}rrp{7.3cm}@{}}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-\textbf{Ramo} & \textbf{Pontos viáveis} & \textbf{Cobertura cinemática} & \textbf{Uso indicado} \\
+\textbf{Ramo} & \textbf{Cinemática e braços} & \textbf{Livres após colisões} & \textbf{Cobertura cinemática} \\
 \midrule
-$\sigma_1=+1$ & 1\,623 & 99,97\% antes das colisões & Preferível para peças grandes ou regiões que precisam de aproximação ampla no volume central; exige afastar a peça das barras no primeiro estágio. \\
+$\sigma_1=+1$ & 15\,374 & 1\,717 & 99,99\% \\
 \linhafina
-$\sigma_1=-1$ & 30 & 36,05\% antes das colisões & Preferível apenas em situações limitadas e próximas de $x=300$ mm e $z\geq120$ mm; não oferece o volume útil da montagem positiva. \\
+$\sigma_1=-1$ & 4\,957 & 17 & 32,24\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\noindent Como a montagem negativa concentra apenas 30 pontos livres da grade em uma região limitada, ela não deve ser apresentada como uma segunda máquina com o mesmo volume útil. Ela pode ser considerada como uma opção operacional para peças pequenas posicionadas no lado $x=300$ mm e na parte superior do volume. Por outro lado, a montagem positiva atende uma região muito maior, mas não cobre uma peça e uma trajetória sem validar as interferências reais. Portanto, a regra prática do projeto é: avaliar o tamanho e o percurso da peça antes da montagem; usar $\sigma_1=+1$ quando for necessário explorar a maior parte do volume e $\sigma_1=-1$ apenas quando o processo exigir a configuração superior da cadeia 1 e puder operar na região $x$ alto e $z$ alto. Esta regra é provisória até que perfis, guias, plataforma e ferramenta sejam modelados como sólidos.
+\noindent Com a aproximação de colisões adotada, restam 1717 pontos no ramo positivo e apenas 17 no negativo; portanto, o ramo negativo não oferece o mesmo volume útil. Esses números são uma triagem conservadora na grade, não uma validação de fabricação, pois a ferramenta, a plataforma e a estrutura não foram testadas como sólidos CAD.
 
 \subsection{Modelo dinâmico}
 \label{sec:dinamico}
@@ -870,7 +852,7 @@ Os dois últimos termos são as parcelas rotacionais das manivelas em torno de s
 
 Se as massas das cadeias forem nulas, a equação~\eqref{eq:lag} reduz-se à equação~\eqref{eq:din} com $\mathbf{J}=\mathbf{I}$.
 
-\paragraph{Verificação.} O modelo foi verificado por dois testes. No primeiro, com massa apenas na plataforma, a equação~\eqref{eq:lag} reproduz a equação~\eqref{eq:din} com erro de $1{,}4\times10^{-10}$ N. No segundo, ao longo de uma trajetória senoidal tridimensional de 2 s, a potência $(\mathbf{F}+\mathbf{f}_c)^T\dot{\mathbf{p}}$ coincide com a derivada temporal da energia total $T+V$, com diferença máxima de $1{,}7\times10^{-4}$ W para uma potência máxima de 52,9 W, o que verifica a consistência dos termos de velocidade~\eqref{eq:h}.
+\paragraph{Verificação.} O modelo foi verificado por dois testes. No primeiro, com massa apenas na plataforma, a equação~\eqref{eq:lag} reproduz a equação~\eqref{eq:din} com erro de $1{,}38\times10^{-10}$ N. No segundo, ao longo de uma trajetória senoidal tridimensional de 2 s, a potência $(\mathbf{F}+\mathbf{f}_c)^T\dot{\mathbf{p}}$ coincide com a derivada temporal da energia total $T+V$, com diferença máxima de $1{,}75\times10^{-4}$ W para uma potência máxima de 53,3 W, o que verifica a consistência dos termos de velocidade~\eqref{eq:h}.
 
 \subsection{Casos de carga}
 \label{sec:casos}
@@ -884,7 +866,7 @@ As forças dos atuadores são avaliadas no pior caso das especificações: acele
 
 \paragraph{Motor.} Adotam-se motores de passo híbridos de mercado, em malha fechada para evitar perda de passos sob a força de corte, acoplados a fusos de esferas de passo 10 mm e rendimento 0,9. As classes consideradas são NEMA 23, de torque de retenção típico de 3,0 N$\cdot$m, para os eixos $X$ e $Y$, e NEMA 34, de 8,5 N$\cdot$m, para o eixo $Z$, que é o mais carregado. Como o torque de um motor de passo diminui com a rotação, considera-se disponível, na rotação de trabalho de 500 rpm, metade do torque de retenção: 1,50 N$\cdot$m e 4,25 N$\cdot$m, respectivamente. Esses valores são típicos de catálogo e devem ser confirmados nas curvas de torque por velocidade do motor e do driver.
 
-\paragraph{Mola a gás.} O peso suportado pelo atuador $Z$ é compensado por uma mola a gás de empurrar, de fabricante, escolhida a partir de dados de catálogo. As molas a gás industriais de haste de 8 mm de diâmetro são oferecidas com cursos de até 250 mm e forças $F_1$, medidas com a haste estendida, de 80 a 800 N \cite{suspa2026,stabilus}. A força cresce ao longo da compressão, e a razão $F_2/F_1$, entre a força com a haste comprimida e com a haste estendida, é de 1,35 para essa classe \cite{stabilus}, com progressão de 20\% a 67\% conforme o tamanho e o curso \cite{ace}. Há ainda uma força de atrito $F_R$ entre os sentidos de compressão e de extensão, de até 60 N \cite{stabilus}. Adotam-se, de forma conservadora para o curso de 150 mm, $F_2/F_1=1{,}35$ e $F_R=60$ N. A carga gravitacional do eixo $Z$ varia de 167,5 a 226,3 N no volume de usinagem, com média de 196,6 N, e a mola é escolhida para que sua força média coincida com essa média: $F_1=170$ N e $F_2=230$ N, o que dá 200 N no meio do curso. O atrito é incluído como variação de $\pm F_R/2$ na força da mola. A mola reduz a força máxima do atuador $Z$ e, em caso de falta de energia, a queda da plataforma, e o motor do eixo $Z$ deve ter freio. O tipo e o fabricante definitivos dependem da disponibilidade local e devem ser confirmados no catálogo vigente.
+\paragraph{Mola a gás.} O peso suportado pelo atuador $Z$ é compensado por uma mola a gás de empurrar, de fabricante, escolhida a partir de dados de catálogo. As molas a gás industriais de haste de 8 mm de diâmetro são oferecidas com cursos de até 250 mm e forças $F_1$, medidas com a haste estendida, de 80 a 800 N \cite{suspa2026,stabilus}. A força cresce ao longo da compressão, e a razão $F_2/F_1$, entre a força com a haste comprimida e com a haste estendida, é de 1,35 para essa classe \cite{stabilus}, com progressão de 20\% a 67\% conforme o tamanho e o curso \cite{ace}. Há ainda uma força de atrito $F_R$ entre os sentidos de compressão e de extensão, de até 60 N \cite{stabilus}. Adotam-se, de forma conservadora para o curso de 150 mm, $F_2/F_1=1{,}35$ e $F_R=60$ N. A carga gravitacional do eixo $Z$ varia de 168,1 a 227,4 N no volume de usinagem, com média de 197,0 N, e a mola é escolhida para que sua força média coincida com essa média: $F_1=170$ N e $F_2=230$ N, o que dá 200 N no meio do curso. O atrito é incluído como variação de $\pm F_R/2$ na força da mola. A mola reduz a força máxima do atuador $Z$ e, em caso de falta de energia, a queda da plataforma, e o motor do eixo $Z$ deve ter freio. O tipo e o fabricante definitivos dependem da disponibilidade local e devem ser confirmados no catálogo vigente.
 
 \paragraph{Critério.} Para cada perfil, o torque exigido do motor é $T = C_s\,F\,\ell/(2\pi\eta)$, com $F$ a força máxima do atuador com o corte de 200 N, $\ell$ o passo e $\eta$ o rendimento do fuso, e $C_s=1{,}5$ o coeficiente de segurança. Esse valor é usual em máquinas de pequeno porte, pois as cargas já são de pior caso (aceleração máxima simultânea à força de corte) e o torque disponível já é reduzido pela rotação de trabalho. Seleciona-se, entre perfis de metalon de aço de mercado, o de maior rigidez à flexão $EI$ para o qual a utilização do torque disponível não ultrapasse 70\% em nenhum eixo, de modo que os motores não sejam forçados, e que mantenha ligações articuladas simples. A flexão é considerada na direção do atuador, e os perfis retangulares são orientados com a maior dimensão nessa direção. A Tabela~\ref{tab:perfis-motor} compara os perfis candidatos.
 
@@ -898,26 +880,26 @@ As forças dos atuadores são avaliadas no pior caso das especificações: acele
 \toprule
 \textbf{Perfil (mm)} & \textbf{$EI$ (N$\cdot$m$^2$)} & \textbf{$m_p$ (kg)} & \textbf{$T_{X,Y}$ (N$\cdot$m)} & \textbf{$T_Z$ (N$\cdot$m)} & \textbf{NEMA 23} & \textbf{NEMA 34} \\
 \midrule
-Aço 30x30x1,5 & 4\,875 & 3,49 & 0,77 & 0,90 & 51\% & 21\% \\
+Aço 30x30x1,5 & 4\,875 & 3,49 & 0,77 & 0,87 & 51\% & 20\% \\
 \linhafina
-Aço 40x40x2,0 & 15\,407 & 3,85 & 0,85 & 0,98 & 57\% & 23\% \\
+Aço 40x40x2,0 & 15\,407 & 3,85 & 0,85 & 0,94 & 57\% & 22\% \\
 \linhafina
-Aço 30x60x2,0 & 33\,495 & 3,96 & 0,88 & 1,01 & 59\% & 24\% \\
+Aço 30x60x2,0 & 33\,495 & 3,96 & 0,88 & 0,97 & 59\% & 23\% \\
 \linhafina
-Aço 40x80x2,0 & 81\,845 & 4,28 & 0,95 & 1,10 & 64\% & 26\% \\
+Aço 40x80x2,0 & 81\,845 & 4,28 & 0,95 & 1,05 & 64\% & 25\% \\
 \linhafina
-Aço 40x80x3,0 & 117\,292 & 4,88 & 1,09 & 1,25 & 73\% & 29\% \\
+Aço 40x80x3,0 & 117\,292 & 4,88 & 1,09 & 1,17 & 73\% & 28\% \\
 \linhafina
-Aço 50x100x3,0 & 235\,450 & 5,36 & 1,20 & 1,37 & 80\% & 32\% \\
+Aço 50x100x3,0 & 235\,450 & 5,36 & 1,21 & 1,27 & 80\% & 30\% \\
 \linhafina
-Aço 60x120x3,0 & 414\,341 & 5,85 & 1,32 & 1,48 & 88\% & 35\% \\
+Aço 60x120x3,0 & 414\,341 & 5,85 & 1,32 & 1,41 & 88\% & 33\% \\
 \linhafina
-Al 40x80x2,0 & 27\,282 & 3,46 & 0,76 & 0,90 & 51\% & 21\% \\
+Al 40x80x2,0 & 27\,282 & 3,46 & 0,76 & 0,87 & 51\% & 20\% \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-\textbf{Decisão.} Adotam-se motores NEMA 23 nos eixos $X$ e $Y$, motor NEMA 34 com freio no eixo $Z$, e o perfil retangular de aço $40\times80\times2{,}0$ mm, com a dimensão de 80 mm na direção do atuador. Esse perfil tem $EI$ 16,8 vezes maior que o do perfil quadrado $30\times30\times1{,}5$ mm ($81\,845$ contra $4\,875$ N$\cdot$m$^2$) e utiliza 64\% do torque dos motores NEMA 23, abaixo do limite de 70\%. O perfil $40\times80\times3{,}0$ mm teria rigidez maior, mas ultrapassa o limite (73\%). O motor NEMA 34 no eixo $Z$ é necessário, pois com um NEMA 23 a utilização seria de 73\%. O perfil de alumínio $40\times80\times2{,}0$ mm tem cerca de um terço da rigidez do perfil de aço de mesma seção. Em relação ao perfil quadrado inicial, o acréscimo é de cerca de 9 kg de aço nas 12 manivelas, com o mesmo material e os mesmos processos de corte, furação e solda.
+\textbf{Decisão.} Adotam-se motores NEMA 23 nos eixos $X$ e $Y$, motor NEMA 34 com freio no eixo $Z$, e o perfil retangular de aço $40\times80\times2{,}0$ mm, com a dimensão de 80 mm na direção do atuador. Esse perfil tem $EI$ 16,8 vezes maior que o do perfil quadrado $30\times30\times1{,}5$ mm ($81\,845$ contra $4\,875$ N$\cdot$m$^2$) e utiliza 64\% do torque dos motores NEMA 23, abaixo do limite de 70\%. O perfil $40\times80\times3{,}0$ mm teria rigidez maior, mas ultrapassa o limite (73\%). No eixo $Z$, um NEMA 23 operaria próximo do limite de utilização de 70\%, sem margem; por isso mantém-se o NEMA 34. O perfil de alumínio $40\times80\times2{,}0$ mm tem cerca de um terço da rigidez do perfil de aço de mesma seção. Em relação ao perfil quadrado inicial, o acréscimo é de cerca de 9 kg de aço nas 12 manivelas, com o mesmo material e os mesmos processos de corte, furação e solda.
 
 \subsection{Dimensionamento dos atuadores}
 \label{sec:dimensionamento}
@@ -967,22 +949,22 @@ A Tabela~\ref{tab:forcas} apresenta as forças máximas por atuador nos casos de
 \toprule
 \textbf{Parcela} & \textbf{$X$} & \textbf{$Y$} & \textbf{$Z$} \\
 \midrule
-Inercial e de velocidade & 114,2 & 131,2 & 172,0 \\
+Inercial e de velocidade & 114,2 & 131,0 & 151,6 \\
 \linhafina
-Gravitacional (residual no eixo $Z$) & 19,6 & 28,2 & 82,2 \\
+Gravitacional (residual no eixo $Z$) & 19,6 & 28,5 & 80,7 \\
 \linhafina
-Inercial mais gravitacional & 125,6 & 159,4 & 216,1 \\
+Inercial mais gravitacional & 125,6 & 159,5 & 194,7 \\
 \linhafina
-Com força de corte de 200 N & 325,6 & 359,4 & 416,1 \\
+Com força de corte de 200 N & 325,6 & 359,5 & 394,7 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-O atuador $Z$ continua sendo o mais solicitado, pois suporta a parcela gravitacional residual, além da componente vertical do corte. Sem a mola, a força máxima nesse atuador seria de 596,6 N, contra 416,1 N com ela, o que representa uma redução de 30\%.
+O atuador $Z$ continua sendo o mais solicitado, pois suporta a parcela gravitacional residual, além da componente vertical do corte. Sem a mola, a força máxima nesse atuador seria de 577,7 N, contra 394,7 N com ela, o que representa uma redução de 32\%.
 
-Com o fuso de esferas de passo 10 mm, rendimento 0,9 e coeficiente de segurança 1,5, o torque de cada motor é 0,86, 0,95 e 1,10 N$\cdot$m para os atuadores $X$, $Y$ e $Z$, o que corresponde a 58\%, 64\% e 26\% do torque disponível dos motores NEMA 23 (1,50 N$\cdot$m) e NEMA 34 (4,25 N$\cdot$m). No avanço de trabalho de 5 m/min, a rotação do fuso é de 500 rpm, e a potência mecânica de cada atuador, de 27,1, 29,9 e 34,7 W.
+Com o fuso de esferas de passo 10 mm, rendimento 0,9 e coeficiente de segurança 1,5, o torque de cada motor é 0,86, 0,95 e 1,05 N$\cdot$m para os atuadores $X$, $Y$ e $Z$, o que corresponde a 58\%, 64\% e 25\% do torque disponível dos motores NEMA 23 (1,50 N$\cdot$m) e NEMA 34 (4,25 N$\cdot$m). No avanço de trabalho de 5 m/min, a rotação do fuso é de 500 rpm, e a potência mecânica de cada atuador, de 27,1, 30,0 e 32,9 W.
 
-As massas efetivas ao longo de cada eixo, no centro do volume, são de 17,1, 18,5 e 20,9 kg, o que corresponde a uma inércia refletida no eixo do motor de 0,43, 0,47 e 0,53 kg$\cdot$cm$^2$. Frente à inércia do rotor de um NEMA 23, da ordem de 0,5 kg$\cdot$cm$^2$, e de um NEMA 34, da ordem de 2 kg$\cdot$cm$^2$ (valores típicos, a confirmar em catálogo), as relações entre as inércias são de cerca de 0,9 nos eixos $X$ e $Y$ e de 0,3 no eixo $Z$, abaixo dos valores usuais de projeto para motores de passo em malha fechada. Os resultados mostram que a atuação é viável com motores de passo e fusos de esferas de mercado.
+As massas efetivas ao longo de cada eixo, no centro do volume, são de 17,1, 18,4 e 20,7 kg, o que corresponde a uma inércia refletida no eixo do motor de 0,43, 0,47 e 0,52 kg$\cdot$cm$^2$. Frente à inércia do rotor de um NEMA 23, da ordem de 0,5 kg$\cdot$cm$^2$, e de um NEMA 34, da ordem de 2 kg$\cdot$cm$^2$ (valores típicos, a confirmar em catálogo), as relações entre as inércias são de cerca de 0,9 nos eixos $X$ e $Y$ e de 0,3 no eixo $Z$, abaixo dos valores usuais de projeto para motores de passo em malha fechada. Os resultados mostram que a atuação é viável com motores de passo e fusos de esferas de mercado.
 
 %------------------------------------------------------------
 \section{Índices de Desempenho}
@@ -993,7 +975,7 @@ As massas efetivas ao longo de cada eixo, no centro do volume, são de 17,1, 18,
 
 Com $\mathbf{J}=\mathbf{I}$, equação~\eqref{eq:jacI}, os índices que dependem apenas do jacobiano dos atuadores são constantes em todo o espaço de trabalho: o condicionamento é $\kappa(\mathbf{J})=1$ e a manipulabilidade é $w=1$. O mecanismo é, portanto, isotrópico em relação aos atuadores, e as velocidades e forças destes são transmitidas à plataforma sem distorção em qualquer direção. A capacidade de força da plataforma em cada direção é a do atuador correspondente: com o torque disponível de 1,5 N$\cdot$m dos motores NEMA 23 e de 4,25 N$\cdot$m do NEMA 34, passo de 10 mm e rendimento de 0,9, resultam cerca de 848 N nas direções $X$ e $Y$ e 2403 N na direção $Z$, valores muito superiores à força de corte de 200 N.
 
-O afastamento das singularidades das cadeias passivas é medido por $\min_i|\sin\gamma_i|$. No espaço de trabalho ele varia de $0{,}378$ a $0{,}988$, com média de $0{,}753$, e os menores valores ocorrem nas regiões em que os braços se aproximam da posição estendida ou dobrada, em $y=0$ para $z$ baixo e em $x=300$ mm para $z=150$ mm (Figura~\ref{fig:indices}).
+O afastamento das singularidades das cadeias passivas é medido por $\min_i|\sin\gamma_i|$. No espaço de trabalho ele varia de $0{,}387$ a $0{,}988$, com média de $0{,}768$, e os menores valores ocorrem nas regiões em que os braços se aproximam da posição estendida ou dobrada (Figura~\ref{fig:indices}).
 
 \subsection{Modelo de rigidez}
 
@@ -1020,9 +1002,9 @@ Os índices foram calculados nos pontos viáveis do espaço de trabalho, em uma 
 \midrule
 Condicionamento $\kappa(\mathbf{J})$ e manipulabilidade $w$ & 1 & 1 & 1 \\
 \linhafina
-$\min_i|\sin\gamma_i|$ & 0,378 & 0,753 & 0,988 \\
+$\min_i|\sin\gamma_i|$ & 0,387 & 0,768 & 0,988 \\
 \linhafina
-Rigidez $k_X$ (N/$\mu$m) & 1,06 & 1,65 & 3,28 \\
+Rigidez $k_X$ (N/$\mu$m) & 1,05 & 1,58 & 3,05 \\
 \linhafina
 Rigidez $k_Y$ (N/$\mu$m) & 1,04 & 1,10 & 1,51 \\
 \linhafina
@@ -1080,7 +1062,7 @@ Como exemplo, considera-se um bolso retangular de $140\times80$ mm usinado em zi
 \label{fig:trajeto}
 \end{figure}
 
-O trajeto dura 11,4 s, com acelerações de até 0,54 m/s$^2$, muito abaixo dos 5 m/s$^2$ de projeto. Os cursos percorridos pelos atuadores são de 140, 80 e 48 mm, e o menor valor de $|\sin\gamma_i|$ é $0{,}726$, de modo que o trajeto permanece longe das singularidades. As forças máximas dos atuadores são de 67,1, 50,9 e 32,8 N, o que corresponde a torques inferiores a 0,2 N$\cdot$m, cerca de 12\% do torque disponível do NEMA 23. O deslocamento da plataforma sob a força de corte de 50 N é de cerca de 47 $\mu$m ao longo do trajeto.
+O trajeto dura 11,4 s, com acelerações de até 0,54 m/s$^2$, muito abaixo dos 5 m/s$^2$ de projeto. Os cursos percorridos pelos atuadores são de 140, 80 e 48 mm, e o menor valor de $|\sin\gamma_i|$ é $0{,}726$, de modo que o trajeto permanece longe das singularidades. As forças máximas dos atuadores são de 67,1, 49,9 e 32,1 N, o que corresponde a torques inferiores a 0,2 N$\cdot$m, cerca de 13\% do torque disponível do NEMA 23. O deslocamento da plataforma sob a força de corte de 50 N é de cerca de 48 $\mu$m ao longo do trajeto.
 
 \subsection{Adequação à aplicação}
 \label{sec:adequacao}
@@ -1091,7 +1073,7 @@ Quanto à dinâmica, as frequências naturais associadas à flexibilidade dos br
 
 \section{Conclusão}
 
-O trabalho aplicou a metodologia de síntese a um mecanismo paralelo $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ e obteve resultados diferentes para as duas opções do ramo $\sigma_1$. O ramo $\sigma_1=+1$ apresenta cobertura cinemática superior, mas não elimina colisões com a peça e a estrutura; o ramo $\sigma_1=-1$ reduz o espaço livre a uma região pequena na parte superior e no lado $x=300$ mm. Portanto, as opções podem ser reservadas a peças e trajetórias específicas, e não devem ser consideradas intercambiáveis sem uma nova análise de interferências. A rigidez estimada também fica aquém da meta de projeto. A metodologia está concluída como procedimento, mas a arquitetura deve ser revista e avaliada com dimensões reais em um CAD tridimensional antes de se concluir que é adequada à usinagem proposta.
+O trabalho aplicou a metodologia de síntese a um mecanismo paralelo $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ e obteve resultados diferentes para as duas opções do ramo $\sigma_1$. O ramo $\sigma_1=+1$ cobre 99,99\% da grade cinemática, mas a triagem de interferências reduz a região livre; o ramo $\sigma_1=-1$ tem cobertura cinemática de 32,24\% e apenas 17 pontos livres na grade. Portanto, as opções não são intercambiáveis sem uma nova análise de interferências. A rigidez estimada também fica aquém da meta de projeto. Os dois ramos foram representados em CAD 3D esquemático, mas a arquitetura ainda deve ser revista e validada com perfis, guias, fixações e folgas reais antes de se concluir que é adequada à usinagem proposta.
 
 %------------------------------------------------------------
 \begin{thebibliography}{9}

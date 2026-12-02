@@ -1,10 +1,11 @@
 """
 Síntese paramétrica final da fresadora 3-P_PaPa (PMR 5245).
 
-Com as dimensões de espaco_trabalho.parametros_projeto():
+Executa a síntese paramétrica local a partir da geometria de referência e,
+com a geometria selecionada:
   1. verifica o modelo cinemático nos pontos do espaço de trabalho;
   2. levanta o espaço de trabalho e gera a figura PNG fig_espaco_trabalho;
-  3. refaz o dimensionamento dos atuadores com a geometria final.
+  3. refaz o dimensionamento dos atuadores.
 
 Requer modelo_cinematico.py, modelo_dinamico.py, massas.py e espaco_trabalho.py
 na mesma pasta.
@@ -71,11 +72,16 @@ def figura(par, nome="fig_espaco_trabalho"):
 
 
 if __name__ == "__main__":
-    par = et.parametros_projeto()
+    par, pontos_ref, pontos_sint = et.sintetizar_parametros()
 
     # --- 1. espaço de trabalho
     xs, ys, zs, mask, motivos = et.levantar(par, passo=10.0)
     frac, n = et.cobertura(xs, ys, zs, mask)
+    print(f"síntese paramétrica: {pontos_ref}/{n} -> {pontos_sint}/{n} pontos viáveis "
+          "(seed=0; 32 amostras aleatórias + refino coordenado)")
+    print(f"geometria selecionada: a={par.a:.1f}, b={par.b:.1f} mm")
+    print("trilhos c (mm):\n", np.round(par.c, 2))
+    print("fixações d (mm):\n", np.round(par.d, 2))
     print(f"pontos avaliados: {mask.size}; viáveis: {mask.sum()} ({100 * frac:.2f} %)")
     print("motivos de exclusão:", motivos)
 

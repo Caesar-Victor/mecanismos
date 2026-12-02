@@ -21,10 +21,15 @@ PROFILE_WIDTH = 40.0
 PROFILE_HEIGHT = 80.0
 GUIDE_SIZE = 30.0
 SCREW_RADIUS = 6.0
-SIGMA = (int(os.environ.get("FRESADORA_SIGMA1", "-1")), 1, 1)
+SIGMA = (
+    int(os.environ.get("FRESADORA_SIGMA1", "-1")),
+    int(os.environ.get("FRESADORA_SIGMA2", "1")),
+    int(os.environ.get("FRESADORA_SIGMA3", "1")),
+)
 TOOL_TIP = (150.0, 150.0, 130.0)
 STOCK = ((40.0, 80.0, 100.0), (180.0, 120.0, 50.0))
 
+# Sintese deterministica: a=300 mm, b=350 mm e d[0,2]=69 mm.
 RAIL_LIMITS = ((-35.0, 265.0), (120.0, 420.0), (170.0, 320.0))
 BASES = (
     (0.0, -170.0, -50.0),
@@ -32,7 +37,7 @@ BASES = (
     (35.0, -130.0, 0.0),
 )
 PLATFORM_FIXINGS = (
-    (-35.0, -80.0, 50.0),
+    (-35.0, -80.0, 69.0),
     (-65.0, 120.0, 130.0),
     (95.0, 15.0, 170.0),
 )
@@ -447,8 +452,13 @@ def build_model():
                 for child in doc.getObject(group_name).Group:
                     if hasattr(child, "ViewObject") and child.ViewObject is not None:
                         child.ViewObject.Visibility = True
-        Gui.activeDocument().activeView().viewAxonometric()
-        Gui.activeDocument().activeView().fitAll()
+        view = Gui.activeDocument().activeView()
+        view.viewAxonometric()
+        view.fitAll()
+        Gui.updateGui()
+        preview = os.environ.get("FRESADORA_PREVIEW")
+        if preview:
+            view.saveImage(preview, 1200, 900, "Current")
 
     destination = output_path()
     doc.saveAs(destination)
@@ -459,6 +469,8 @@ def build_model():
         "conectores, plataforma e transmissao do fuso sao esquematicos; "
         "mancais, fixacoes e interferencias em movimento ainda exigem validacao."
     )
+    if Gui is not None and App.GuiUp and os.environ.get("FRESADORA_CLOSE_ON_FINISH") == "1":
+        Gui.getMainWindow().close()
     return doc
 
 

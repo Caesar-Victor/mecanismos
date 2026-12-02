@@ -6,6 +6,9 @@ os.environ["FRESADORA_SIGMA1"] = "-1"
 os.environ["FRESADORA_OUTPUT"] = "fresadora_3P_PaPa_sigma1_menos.FCStd"
 
 macro_dir = os.path.dirname(__file__)
+os.environ["FRESADORA_PREVIEW"] = os.path.join(
+    os.path.dirname(macro_dir), "imagens", "cad_s-1.png"
+)
 macro_path = os.path.join(macro_dir, "gerar_fresadora.FCMacro")
 globals()["__file__"] = macro_path
 exec(compile(open(macro_path, "rb").read(), macro_path, "exec"), globals())

@@ -92,7 +92,7 @@ def resumo(K, SG):
 
 
 if __name__ == "__main__":
-    par = et.parametros_projeto()
+    par, _, _ = et.sintetizar_parametros()
     EI, GJ = propriedades_perfil()
     print(f"EI = {EI:.0f} N.m2, GJ = {GJ:.0f} N.m2 (perfil {massas.PERFIL_MANIVELA})")
 
