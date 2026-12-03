@@ -72,13 +72,15 @@ def figura(par, nome="fig_espaco_trabalho"):
 
 
 if __name__ == "__main__":
-    par, pontos_ref, pontos_sint = et.sintetizar_parametros()
+    par = et.carregar_geometria()
+    info = et.carregar_info()
 
     # --- 1. espaço de trabalho
     xs, ys, zs, mask, motivos = et.levantar(par, passo=10.0)
     frac, n = et.cobertura(xs, ys, zs, mask)
-    print(f"síntese paramétrica: {pontos_ref}/{n} -> {pontos_sint}/{n} pontos viáveis "
-          "(seed=0; 32 amostras aleatórias + refino coordenado)")
+    print(f"síntese (sintese_otimizacao.py): {info['pontos_ref']}/{info['pontos_total']} -> "
+        f"{info['pontos_sint']}/{info['pontos_total']} pontos viáveis "
+        f"(seed={info['seed']}; {info['iteracoes']} amostras aleatórias + refino coordenado)")
     print(f"geometria selecionada: a={par.a:.1f}, b={par.b:.1f} mm")
     print("trilhos c (mm):\n", np.round(par.c, 2))
     print("fixações d (mm):\n", np.round(par.d, 2))
@@ -99,7 +101,7 @@ if __name__ == "__main__":
     pd = params_din_de_perfis(par.a, par.b)
     gm, gmin_g, gmax_g = gravidade_media_z(parm, pd)
     F1 = round(gm / (1.0 + (PROG - 1.0) / 2.0) / 10.0) * 10.0
-    print(f"\\nCarga gravitacional em Z: média {gm:.1f} N (mín. {gmin_g:.1f}, máx. {gmax_g:.1f}); "
+    print(f"\nCarga gravitacional em Z: média {gm:.1f} N (mín. {gmin_g:.1f}, máx. {gmax_g:.1f}); "
           f"mola F1 = {F1:.0f} N, F2 = {F1 * PROG:.0f} N")
     pin, pg, ptot = dimensionar(parm, pd, mola=mola_gas(F1, progressao=PROG))
     F = ptot + F_C

@@ -92,7 +92,7 @@ def resumo(K, SG):
 
 
 if __name__ == "__main__":
-    par, _, _ = et.sintetizar_parametros()
+    par = et.carregar_geometria()
     EI, GJ = propriedades_perfil()
     print(f"EI = {EI:.0f} N.m2, GJ = {GJ:.0f} N.m2 (perfil {massas.PERFIL_MANIVELA})")
 
@@ -115,7 +115,7 @@ if __name__ == "__main__":
     print("ponto mais flexível:", xs[pos[0]], ys[pos[1]], zs[pos[2]], "eixo", "XYZ"[int(np.argmin(K[pos]))])
 
     # sensibilidade ao perfil
-    print("\\nSensibilidade ao perfil (deslocamento máx. sob 200 N, um):")
+    print("\nSensibilidade ao perfil (deslocamento máx. sob 200 N, um):")
     for perfil in [(30.0, 30.0, 1.5), (40.0, 80.0, 2.0), (40.0, 80.0, 3.0), (50.0, 100.0, 3.0), (60.0, 120.0, 3.0)]:
         _, _, _, Kp, _ = mapear(par, passo=30.0, perfil=perfil)
         km = np.full(Kp.shape[:3], np.nan)
@@ -146,3 +146,4 @@ if __name__ == "__main__":
     IMAGENS_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(IMAGENS_DIR / "fig_indices.png", dpi=200, bbox_inches="tight")
     print(f"imagem PNG salva em {IMAGENS_DIR}: fig_indices.png")
+    print(f"|sin gamma| máx: {np.nanmax(SG):.3f}")

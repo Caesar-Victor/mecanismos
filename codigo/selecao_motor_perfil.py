@@ -16,7 +16,7 @@ velocidade do motor e do driver escolhidos.
 import numpy as np
 import massas
 from modelo_cinematico import Params
-from espaco_trabalho import sintetizar_parametros
+from espaco_trabalho import carregar_geometria
 from modelo_dinamico import (params_em_metros, params_din_de_perfis, dimensionar,
                              gravidade_media_z, mola_gas)
 
@@ -39,7 +39,7 @@ LIMITE = 0.70                                            # utilização máxima
 PROG = 1.35                                              # F2/F1 da mola a gás
 
 if __name__ == "__main__":
-    pg, _, _ = sintetizar_parametros()        # geometria final (mm)
+    pg = carregar_geometria()        # geometria final (mm)
     par = params_em_metros(pg)
     print(f"{'perfil':20s} {'kg/m':>6s} {'EI(N.m2)':>9s} {'m_p':>5s} {'F_mola':>6s} "
           f"{'T_XY':>5s} {'T_Z':>5s} {'N23 XY':>7s} {'N34 Z':>6s}")

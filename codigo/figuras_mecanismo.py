@@ -235,7 +235,7 @@ def figura_trajeto(par, nome="fig_trajeto", F_corte=50.0):
 
 
 if __name__ == "__main__":
-    par, _, _ = et.sintetizar_parametros()
+    par = et.carregar_geometria()
     figura_maquina(par, np.array([150.0, 150.0, 75.0]))
     figura_pecas(par)
     r = figura_trajeto(par)

@@ -174,8 +174,8 @@ def dimensionar(par, pd, a_max=5.0, v_av=5.0 / 60.0, mola=None):
 
 
 if __name__ == "__main__":
-    from espaco_trabalho import sintetizar_parametros
-    pg, _, _ = sintetizar_parametros()        # geometria final (mm)
+    from espaco_trabalho import carregar_geometria
+    pg = carregar_geometria()        # geometria final (mm)
     par = params_em_metros(pg)
     pd = params_din_de_perfis(pg.a, pg.b)
     a_max, v_av, F_c = 5.0, 5.0 / 60.0, 200.0   # m/s2, m/s, N (especificações)

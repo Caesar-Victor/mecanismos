@@ -722,9 +722,9 @@ A verificação anterior usa o modelo cinemático preliminar com os parâmetros-
 \subsection{Levantamento do espaço de trabalho e dimensões do mecanismo}
 \label{sec:ew}
 
-\paragraph{Critérios de viabilidade.} Um ponto da ponta da ferramenta pertence ao espaço de trabalho quando: (i) os cursos dos atuadores são respeitados; (ii) cada braço passivo alcança o ponto, $|a-b|\leq\rho_i\leq a+b$; (iii) as cadeias passivas ficam afastadas das singularidades, $|\sin\gamma_i|\geq\sin 20^\circ$; (iv) não há interferência entre braços de cadeias diferentes, isto é, a distância entre os eixos dos braços, modelados como segmentos, é maior que 80 mm, valor que representa a seção dos perfis. O levantamento percorre uma grade de pontos espaçados de 10 mm e aplica a cinemática inversa e os quatro critérios em cada ponto.
+\paragraph{Critérios de viabilidade.} Um ponto da ponta da ferramenta pertence ao espaço de trabalho quando: (i) os cursos dos atuadores são respeitados; (ii) cada braço passivo alcança o ponto, $|a-b|\leq\rho_i\leq a+b$; (iii) as cadeias passivas ficam afastadas das singularidades, $|\sin\gamma_i|\geq\sin 20^\circ$; (iv) não há interferência entre braços de cadeias diferentes, isto é, a distância entre os eixos dos braços, modelados como segmentos, é maior que 80 mm, valor que representa a seção dos perfis. Esse critério é aproximado: mede a distância entre as linhas centrais dos braços, e não entre as barras reais dos paralelogramos (separadas de 100 mm) nem entre as seções dos perfis. Por isso a cobertura cinemática é uma estimativa e a folga efetiva só pode ser confirmada com sólidos. O levantamento percorre uma grade de pontos espaçados de 10 mm e aplica a cinemática inversa e os quatro critérios em cada ponto.
 
-\paragraph{Dimensões.} As variáveis são os comprimentos $a$ e $b$ dos braços, as posições $\mathbf{c}_i$ dos trilhos e as fixações $\mathbf{d}_i$ na plataforma. O objetivo é cobrir a caixa de usinagem de $300\times300\times150$ mm, com braços de até 360 mm e trilhos a até 300 mm do volume. Aplicou-se a busca aleatória com refino local descrita acima; as dimensões obtidas, arredondadas, estão na Tabela~\ref{tab:dim}.
+\paragraph{Dimensões.} As variáveis são os comprimentos $a$ e $b$ dos braços, as posições $\mathbf{c}_i$ dos trilhos e as fixações $\mathbf{d}_i$ na plataforma. O objetivo é cobrir a caixa de usinagem de $300\times300\times150$ mm, com braços de até 360 mm e trilhos a até 300 mm do volume. Aplicou-se a busca aleatória com refino local descrita acima; a busca foi executada uma única vez (semente 0, 32 amostras aleatórias e refino coordenado), partindo da geometria de referência, que cobria 15\,372 dos 15\,376 pontos, e a geometria obtida foi gravada e usada em todas as análises seguintes; as dimensões obtidas, arredondadas, estão na Tabela~\ref{tab:dim}.
 
 \begin{table}[ht]
 \centering
@@ -778,7 +778,7 @@ As Figuras~\ref{fig:maquina} e~\ref{fig:pecas} são esquemas gerados em Python/M
 \label{fig:pecas}
 \end{figure}
 
-Além da representação esquemática, foram gerados por macros Python do FreeCAD dois modelos CAD estáticos da geometria sintetizada, um para cada ramo de montagem da cadeia 1. Ambos usam $a=300$ mm, $b=350$ mm e as fixações da Tabela~\ref{tab:dim}, mantendo $\sigma_2=\sigma_3=+1$. A Figura~\ref{fig:cad-ramos} compara esses dois ramos em uma pose estática, com a ponta da ferramenta em $(150,150,130)$ mm. Também foi gerado um terceiro modelo com $(\sigma_1,\sigma_2,\sigma_3)=(-1,+1,-1)$ para visualizar os ramos negativos das cadeias 1 e 3; essa pose estática não substitui a análise completa de interferências ao longo do movimento.
+Além da representação esquemática, foram gerados por macros Python do FreeCAD dois modelos CAD estáticos da geometria sintetizada, um para cada ramo de montagem da cadeia 1. Ambos usam $a=300$ mm, $b=350$ mm e as fixações da Tabela~\ref{tab:dim}, mantendo $\sigma_2=+1$ e variando $\sigma_1$ e $\sigma_3$. A Figura~\ref{fig:cad-ramos} compara esses dois ramos em uma pose estática, com a ponta da ferramenta em $(150,150,130)$ mm. Também foi gerado um terceiro modelo com $(\sigma_1,\sigma_2,\sigma_3)=(-1,+1,-1)$ para visualizar os ramos negativos das cadeias 1 e 3; essa pose estática não substitui a análise completa de interferências ao longo do movimento.
 
 \begin{figure}[ht]
 \centering
@@ -805,7 +805,7 @@ Com $\sigma_1=+1$, os 1137 pontos satisfazem os critérios cinemáticos e de afa
 
 Assim, nenhum dos dois ramos permite afirmar que a trajetória ilustrativa inteira seja usinável: no ramo positivo predominam os cruzamentos com a peça; no negativo, a maioria das poses falha no critério entre braços, além das colisões com a peça e a guia. O sinal $\sigma_1$ escolhe um ramo passivo, não é um comando independente dos motores, e a troca contínua entre ramos exigiria passar por uma configuração singular. A geometria ainda precisa ser revista para manter folga ao longo do movimento; reposicionar ou reduzir a guia 3, por exemplo, deve preservar o curso vertical de 150 mm.
 
-\paragraph{Espaços reais dos dois ramos.} A comparação foi repetida sobre a grade de 15\,376 pontos em $x,y,z\in[0,300]\times[0,300]\times[0,150]$, mantendo $\sigma_2=\sigma_3=+1$. A tabela separa os pontos que passam pelos critérios cinemáticos e entre braços daqueles que também ficam livres do bloco ilustrativo e da aproximação conservadora da guia. Para esta última, cada perfil é aproximado por uma esfera de raio 44,7 mm.
+\paragraph{Espaços reais dos dois ramos.} A comparação foi repetida sobre a grade de 15\,376 pontos em $x,y,z\in[0,300]\times[0,300]\times[0,150]$, mantendo $\sigma_2=+1$ e variando $\sigma_1$ e $\sigma_3$. A tabela separa os pontos que passam pelos critérios cinemáticos e entre braços daqueles que também ficam livres do bloco ilustrativo e da aproximação conservadora da guia. Para esta última, cada perfil é aproximado por uma esfera de raio 44,7 mm.
 
 \begin{table}[ht]
 \centering
@@ -819,11 +819,13 @@ Assim, nenhum dos dois ramos permite afirmar que a trajetória ilustrativa intei
 $\sigma_1=+1$ & 15\,374 & 1\,717 & 99,99\% \\
 \linhafina
 $\sigma_1=-1$ & 4\,957 & 17 & 32,24\% \\
+\linhafina
+{\scriptsize $\sigma_1=-1$, $\sigma_3=-1$} & 8\,460 & 235 & 55,02\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\noindent Com a aproximação de colisões adotada, restam 1717 pontos no ramo positivo e apenas 17 no negativo; portanto, o ramo negativo não oferece o mesmo volume útil. Esses números são uma triagem conservadora na grade, não uma validação de fabricação, pois a ferramenta, a plataforma e a estrutura não foram testadas como sólidos CAD.
+Com a aproximação de colisões adotada, restam 1717 pontos (11,2\% da grade) no ramo $(+1,+1,+1)$, 17 (0,11\%) no $(-1,+1,+1)$ e 235 (1,5\%) no $(-1,+1,-1)$. Mudar também $\sigma_3$ reduz os cruzamentos entre os braços da cadeia 3 e os das cadeias 1 e 2, e eleva a cobertura cinemática de 32,24\% para 55,02\%, mas o volume útil continua muito menor que o do ramo positivo.
 
 \subsection{Modelo dinâmico}
 \label{sec:dinamico}
@@ -1006,7 +1008,7 @@ Os índices foram calculados nos pontos viáveis do espaço de trabalho, em uma 
 \midrule
 Condicionamento $\kappa(\mathbf{J})$ e manipulabilidade $w$ & 1 & 1 & 1 \\
 \linhafina
-$\min_i|\sin\gamma_i|$ & 0,387 & 0,768 & 0,988 \\
+$\min_i|\sin\gamma_i|$ & 0,387 & 0,768 & 0,991 \\
 \linhafina
 Rigidez $k_X$ (N/$\mu$m) & 1,05 & 1,58 & 3,05 \\
 \linhafina
@@ -1066,7 +1068,7 @@ Como exemplo, considera-se um bolso retangular de $140\times80$ mm usinado em zi
 \label{fig:trajeto}
 \end{figure}
 
-O trajeto dura 11,4 s, com acelerações de até 0,54 m/s$^2$, muito abaixo dos 5 m/s$^2$ de projeto. Os cursos percorridos pelos atuadores são de 140, 80 e 48 mm, e o menor valor de $|\sin\gamma_i|$ é $0{,}726$, de modo que o trajeto permanece longe das singularidades. As forças máximas dos atuadores são de 67,1, 49,9 e 32,1 N, o que corresponde a torques inferiores a 0,2 N$\cdot$m, cerca de 13\% do torque disponível do NEMA 23. O deslocamento da plataforma sob a força de corte de 50 N é de cerca de 48 $\mu$m ao longo do trajeto.
+O trajeto dura 11,4 s, com acelerações de até 0,54 m/s$^2$, muito abaixo dos 5 m/s$^2$ de projeto. Os cursos percorridos pelos atuadores são de 140, 80 e 48 mm, e o menor valor de $|\sin\gamma_i|$ é $0{,}726$, de modo que o trajeto permanece longe das singularidades. As forças máximas dos atuadores são de 67,1, 49,9 e 32,1 N, o que corresponde a torques inferiores a 0,2 N$\cdot$m, cerca de 12\% do torque disponível do NEMA 23. O deslocamento da plataforma sob a força de corte de 50 N é de cerca de 48 $\mu$m ao longo do trajeto.
 
 \subsection{Adequação à aplicação}
 \label{sec:adequacao}
@@ -1077,7 +1079,7 @@ Quanto à dinâmica, as frequências naturais associadas à flexibilidade dos br
 
 \section{Conclusão}
 
-O trabalho aplicou a metodologia de síntese a um mecanismo paralelo $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ e obteve resultados diferentes para as duas opções do ramo $\sigma_1$. O ramo $\sigma_1=+1$ cobre 99,99\% da grade cinemática, mas a triagem de interferências reduz a região livre; o ramo $\sigma_1=-1$ tem cobertura cinemática de 32,24\% e apenas 17 pontos livres na grade. Portanto, as opções não são intercambiáveis sem uma nova análise de interferências. A rigidez estimada também fica aquém da meta de projeto. Os dois ramos foram representados em CAD 3D esquemático, mas a arquitetura ainda deve ser revista e validada com perfis, guias, fixações e folgas reais antes de se concluir que é adequada à usinagem proposta.
+O trabalho aplicou a metodologia de síntese a um mecanismo paralelo $3\text{-}\underline{\mathrm{P}}\mathrm{PaPa}$ e obteve resultados diferentes para as duas opções do ramo $\sigma_1$. O ramo $(+1,+1,+1)$ cobre 99,99\% da grade cinemática, mas a triagem de interferências reduz a região livre a 1717 pontos; o ramo $(-1,+1,+1)$ tem cobertura cinemática de 32,24\% e apenas 17 pontos livres, e o ramo $(-1,+1,-1)$ chega a 55,02\% e 235 pontos livres.
 
 %------------------------------------------------------------
 \begin{thebibliography}{9}

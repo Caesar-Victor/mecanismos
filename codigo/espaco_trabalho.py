@@ -426,7 +426,7 @@ def sintetizar_parametros(seed=0, iteracoes=32, passo_busca=30.0,
 
 
 if __name__ == "__main__":
-    par, _, _ = sintetizar_parametros()
+    par = carregar_geometria()
     xs, ys, zs, mask, motivos = levantar(par, passo=10.0)
     frac, n = cobertura(xs, ys, zs, mask)
     print(f"pontos avaliados: {mask.size}; viáveis: {mask.sum()}")
