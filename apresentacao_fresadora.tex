@@ -384,6 +384,26 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}{Compromisso entre rigidez e torque}
+  \small
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{Perfil de aço} & \textbf{$EI$ (N$\cdot$m$^2$)} & \textbf{Deflexão máx. a 200 N} & \textbf{Uso NEMA 23} \\
+    \midrule
+    $30\times30\times1{,}5$ mm & 4\,875 & 1\,992 $\mu$m & 51\% \\
+    \textbf{$40\times80\times2{,}0$ mm (adotado)} & \textbf{81\,845} & \textbf{192 $\mu$m} & \textbf{64\%} \\
+    $40\times80\times3{,}0$ mm & 117\,292 & 138 $\mu$m & 73\% \\
+    $50\times100\times3{,}0$ mm & 235\,450 & 72 $\mu$m & 80\% \\
+    $60\times120\times3{,}0$ mm & 414\,341 & 44 $\mu$m & 88\% \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.3cm}
+  \begin{block}{Resultado}
+    O perfil adotado mantém o uso dos NEMA 23 abaixo do limite de 70\%, mas não atende à meta de 20 $\mu$m. Perfis mais rígidos reduzem a deflexão e ultrapassam esse limite.
+  \end{block}
+  \par{\scriptsize Comparação em Python: \texttt{selecao\_motor\_perfil.py} e \texttt{indices.py}.}
+\end{frame}
+
 % ---------- 12. Espaço de trabalho (1:30) ----------
 \begin{frame}{Espaço de trabalho}
   \begin{columns}[T]
@@ -406,6 +426,8 @@
   \end{columns}
 \end{frame}
 
+
+
 % ---------- 13. Interferências (1:45) ----------
 \begin{frame}{Interferências: o CAD muda a conclusão}
   \begin{columns}[T]
@@ -421,18 +443,19 @@
     \end{column}
     \begin{column}{0.32\textwidth}
       \centering
-      \includegraphics[width=0.86\textwidth]{fresadora_3d_geogebra_s1-1.png}\\
-      {\scriptsize GeoGebra, $\sigma_1=-1$: braço 2 $\times$ guia 3}
+      \includegraphics[width=0.86\textwidth]{cad_s-1-1.png}\\
+      {\scriptsize CAD, $\sigma_1=-1$, $\sigma_3=-1$}
     \end{column}
   \end{columns}
   \vspace{0.05cm}
   \scriptsize
-  \begin{tabular}{@{}p{0.12\textwidth}p{0.22\textwidth}p{0.18\textwidth}p{0.40\textwidth}@{}}
+  \begin{tabular}{@{}p{0.15\textwidth}p{0.22\textwidth}p{0.18\textwidth}p{0.40\textwidth}@{}}
     \toprule
     \textbf{Ramo} & \textbf{Cobertura pré-colisão} & \textbf{Pontos viáveis} & \textbf{Limitação observada} \\
     \midrule
-    $\sigma_1=+1$ & 99,99\% & 1\,623 / 15\,376 & Braço 1 cruza a peça ilustrativa \\
-    $\sigma_1=-1$ & 36,05\% & 30 / 15\,376 & Região restrita; guia 3 com folga crítica \\
+    $\sigma_1=+1$ & 99,99\% & 15\,374 / 15\,376 & Braço 1 cruza base e peça ilustrativa \\
+    $\sigma_1=-1$ & 36,05\% & 4\,957 / 15\,376 & Braço 1 toca Braco 3 \\
+    \tiny{$\sigma_1=-1$ $\sigma_3=-1$} & 57,12\% & 8\,460 / 15\,376 & Braço 1 cruza guia 3 \\
     \bottomrule
   \end{tabular}
   \par{\scriptsize Python: contagens; CAD/GeoGebra: imagens.}
@@ -467,25 +490,6 @@
 \end{frame}
 
 % ---------- 15. Perfil das manivelas (0:45) ----------
-\begin{frame}{Compromisso entre rigidez e torque}
-  \small
-  \begin{tabular}{@{}lccc@{}}
-    \toprule
-    \textbf{Perfil de aço} & \textbf{$EI$ (N$\cdot$m$^2$)} & \textbf{Deflexão máx. a 200 N} & \textbf{Uso NEMA 23} \\
-    \midrule
-    $30\times30\times1{,}5$ mm & 4\,875 & 1\,992 $\mu$m & 51\% \\
-    \textbf{$40\times80\times2{,}0$ mm (adotado)} & \textbf{81\,845} & \textbf{192 $\mu$m} & \textbf{64\%} \\
-    $40\times80\times3{,}0$ mm & 117\,292 & 138 $\mu$m & 73\% \\
-    $50\times100\times3{,}0$ mm & 235\,450 & 72 $\mu$m & 80\% \\
-    $60\times120\times3{,}0$ mm & 414\,341 & 44 $\mu$m & 88\% \\
-    \bottomrule
-  \end{tabular}
-  \vspace{0.3cm}
-  \begin{block}{Resultado}
-    O perfil adotado mantém o uso dos NEMA 23 abaixo do limite de 70\%, mas não atende à meta de 20 $\mu$m. Perfis mais rígidos reduzem a deflexão e ultrapassam esse limite.
-  \end{block}
-  \par{\scriptsize Comparação em Python: \texttt{selecao\_motor\_perfil.py} e \texttt{indices.py}.}
-\end{frame}
 
 % ---------- 16. Trajeto (1:15) ----------
 \begin{frame}{Trajeto de exemplo em Python: bolso em zigue-zague}

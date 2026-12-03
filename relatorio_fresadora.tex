@@ -138,7 +138,7 @@ A origem $O$ situa-se no canto inferior esquerdo e frontal do volume de trabalho
   \node[below] at (1.2,0,0) {\small 300 mm};
   \node[left] at (0,0,0.75) {\small 150 mm};
 \end{tikzpicture}
-\caption{Sistema de coordenadas e volume de trabalho (esquemático, fora de escala). A ferramenta usina de cima para baixo, avançando no sentido de $-Z$.}
+\caption{Sistema de coordenadas e volume de trabalho (esquemático, fora de escala).}
 \label{fig:eixos}
 \end{figure}
 
@@ -152,6 +152,7 @@ O trabalho segue as fases abaixo.
   \item Levantamento do espaço de trabalho.
   \item Mapeamento dos índices de desempenho ao longo do espaço de trabalho.
   \item Representação cinemática esquemática do mecanismo no GeoGebra.
+  \item Representação geométrica em 3D no FreeCAD e verificação preliminar de interferências.
   \item Descrição detalhada das fases no presente relatório.
 \end{enumerate}
 
@@ -790,9 +791,12 @@ Além da representação esquemática, foram gerados por macros Python do FreeCA
   \centering
   \includegraphics[width=\linewidth]{cad_s-1}
   \small (b) $\sigma_1=-1$
-\end{minipage}
-\caption{Modelos CAD estáticos da fresadora para os dois ramos da cadeia 1.}
-\label{fig:cad-ramos}
+\end{minipage} 
+  \centering
+  \includegraphics[width=0.55\textwidth]{cad_s-1-1}\\
+  \small (c) $\sigma_1=-1, \sigma_3=-1$
+  \caption{Modelo CAD estático da fresadora com $(\sigma_1 = +1, \sigma_1 = -1 e \sigma_3 = -1)$, mostrando os ramos negativos das cadeias 1 e 3.}
+  \label{fig:cad-ramos-neg}
 \end{figure}
 
 Para verificar interferências, a função \texttt{diagnosticar\_interferencias} em \path{codigo/espaco_trabalho.py} reconstrói as barras e travessas dos paralelogramos como segmentos, testa sua interseção com uma caixa alinhada aos eixos e mede a distância dos braços 1 e 2 às linhas centrais da guia 3. A análise usa o bloco ilustrativo de $180\times120\times50$ mm, centralizado em $(130,140,125)$ mm, e os 1137 pontos do trajeto suavizado implementado em \path{codigo/figuras_mecanismo.py}; mantém $\sigma_2=\sigma_3=+1$. Não inclui a ferramenta, a plataforma nem os sólidos e folgas reais da estrutura.

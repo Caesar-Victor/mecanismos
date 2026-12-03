@@ -15,7 +15,10 @@ Dimensões em mm.
 """
 import numpy as np
 from modelo_cinematico import Params, E, plano, cinematica_inversa
+import json
+from pathlib import Path
 
+ARQUIVO_GEOMETRIA = Path(__file__).resolve().parent / "geometria_final.json"
 GAMMA_MIN = np.deg2rad(20.0)     # afastamento mínimo das singularidades
 FOLGA = 80.0                     # mm, distância mínima entre eixos de braços
 TOLERANCIA_GEOMETRICA = 1e-9    # mm, para comparações de interseção
@@ -41,6 +44,32 @@ def parametros_projeto() -> Params:
                           [par.d[2][2], 150 + par.d[2][2]]])
     return par
 
+def salvar_geometria(par, info=None, caminho=ARQUIVO_GEOMETRIA):
+    """Grava a geometria sintetizada (mm) e dados da busca em JSON."""
+    dados = dict(a=float(par.a), b=float(par.b), c=par.c.tolist(), d=par.d.tolist(),
+                 s_lim=par.s_lim.tolist(), sigma=[int(x) for x in par.sigma],
+                 info=info or {})
+    caminho.write_text(json.dumps(dados, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _ler_json(caminho):
+    if not caminho.exists():
+        raise FileNotFoundError(
+            f"{caminho.name} não encontrado. Rode antes: python sintese_otimizacao.py")
+    return json.loads(caminho.read_text(encoding="utf-8"))
+
+
+def carregar_geometria(sigma=None, caminho=ARQUIVO_GEOMETRIA) -> Params:
+    """Geometria final fixa (lida do JSON). sigma, se dado, sobrescreve o ramo."""
+    dados = _ler_json(caminho)
+    return Params(a=float(dados["a"]), b=float(dados["b"]),
+                  c=np.array(dados["c"], float), d=np.array(dados["d"], float),
+                  s_lim=np.array(dados["s_lim"], float),
+                  sigma=np.array(dados["sigma"] if sigma is None else sigma))
+
+
+def carregar_info(caminho=ARQUIVO_GEOMETRIA) -> dict:
+    return _ler_json(caminho)["info"]
 
 def pontos_cadeia(p, par: Params):
     """Base B, ponta do 1º braço L1 e fixação na plataforma P de cada cadeia."""
