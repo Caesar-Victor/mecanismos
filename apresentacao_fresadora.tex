@@ -173,7 +173,7 @@
         $\delta$ & $\sum C_k$ & $C_k$ & Família \\
         \midrule
         \textbf{3} & \textbf{9} & \textbf{3,3,3} & \textbf{Translações} \\
-        4 & 11 & 3,4,4 & Schönflies \\
+        4 & 11 & 4,4,3 & Schönflies \\
         6 & 15 & 6,6,3 & Espacial \\
         \bottomrule
       \end{tabular}
@@ -344,8 +344,8 @@
         \begin{itemize}
           \item \texttt{modelo\_dinamico.py}: forças, gravidade, mola e torque;
           \item \texttt{indices.py} e \texttt{selecao\_motor\_perfil.py}: rigidez, singularidades e comparação de componentes;
-          \item \texttt{projeto\_final.py}: síntese local e análises finais; \texttt{figuras\_mecanismo.py}: figuras e trajetória.
-        \end{itemize}
+          \item \texttt{sintese\_otimizacao.py}: síntese paramétrica única, que grava \texttt{geometria\_final.json};
+          \item \texttt{projeto\_final.py} e \texttt{comparar\_ramos.py}: análises e ramos $\sigma$ sobre a geometria fixa; \texttt{figuras\_mecanismo.py}: figuras e trajetória.        \end{itemize}
       \end{block}
     \end{column}
   \end{columns}
@@ -448,13 +448,13 @@
   \end{columns}
   \vspace{0.05cm}
   \scriptsize
-  \begin{tabular}{@{}p{0.15\textwidth}p{0.22\textwidth}p{0.18\textwidth}p{0.40\textwidth}@{}}
+  \begin{tabular}{@{}p{0.2\textwidth}p{0.2\textwidth}p{0.22\textwidth}p{0.30\textwidth}@{}}
     \toprule
-    \textbf{Ramo} & \textbf{Cobertura pré-colisão} & \textbf{Pontos viáveis} & \textbf{Limitação observada} \\
+    \textbf{Ramo $(\sigma_1,\sigma_2,\sigma_3)$} & \textbf{Cobertura cinemática} & \textbf{Livres após colisões} & \textbf{Observação (CAD)} \\
     \midrule
-    $\sigma_1=+1$ & 99,99\% & 15\,374 / 15\,376 & Braço 1 cruza base e peça ilustrativa \\
-    $\sigma_1=-1$ & 32,24\% & 4\,957 / 15\,376 & Braço 1 toca Braco 3 \\
-    \tiny{$\sigma_1=-1$ $\sigma_3=-1$} & 55,02\% & 8\,460 / 15\,376 & Braço 1 cruza guia 3 \\
+    $(+1,+1,+1)$ & 99,99\% & 1\,717 (11,2\%) & braço 1 passa pela base \\
+    $(-1,+1,+1)$ & 32,24\% & 17 (0,11\%) & braço 1 toca o braço 3 \\
+    $(-1,+1,-1)$ & 55,02\% & 235 (1,5\%) & braço 1 cruza a guia 3 \\
     \bottomrule
   \end{tabular}
   \par{\scriptsize Python: contagens; CAD/GeoGebra: imagens.}
