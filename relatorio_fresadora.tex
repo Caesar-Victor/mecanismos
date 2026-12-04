@@ -768,13 +768,6 @@ A Figura~\ref{fig:maquina} mostra a arquitetura $3\text{-}\underline{\mathrm{P}}
 
 \paragraph{Representação cinemática no GeoGebra.} A cinemática inversa das equações~\eqref{eq:inv}--\eqref{eq:phi} foi reproduzida no GeoGebra 3D como se ve na Figura~\ref{fig:geogebra}, com três controles deslizantes para a posição da ponta da ferramenta ($p_x$, $p_y$, $p_z$) e os parâmetros da Tabela~\ref{tab:dim}. O modelo mostra os trilhos, os cursores, os dois paralelogramos de cada cadeia, a plataforma e a caixa do volume de trabalho; ao mover os controles, os cursores deslizam e os braços acompanham a plataforma. Substituindo os controles por um ponto que percorre o trajeto da Seção~\ref{sec:trajeto}, obtém-se a animação do movimento, com rastro da ponta da ferramenta. O modelo é cinemático: não calcula folgas entre perfis, peça e estrutura.
 
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.85\textwidth]{fresadora_3d_geogebra_s1-1.png}
-\caption{Modelo cinemático da fresadora no GeoGebra 3D, com a ponta da ferramenta em $(150,150,130)$ mm e o ramo $(\sigma_1,\sigma_2,\sigma_3)=(+1,+1,+1)$.}
-\label{fig:geogebra}
-\end{figure}
-
 As Figuras~\ref{fig:maquina} e~\ref{fig:pecas} são esquemas gerados em Python/Matplotlib com a geometria sintetizada; não são modelos CAD. Os arquivos FreeCAD, por sua vez, contêm sólidos estáticos da arquitetura e dos perfis, mas não constituem uma montagem paramétrica de fabricação: mancais, fixações, estrutura e folgas reais continuam esquemáticos.
 
 \begin{figure}[ht]
@@ -789,6 +782,13 @@ As Figuras~\ref{fig:maquina} e~\ref{fig:pecas} são esquemas gerados em Python/M
 \includegraphics[width=0.9\textwidth]{fig_pecas}
 \caption{Peças do mecanismo: (a) cursor, (b) elo $L_1$, (c) manivela de metalon e (d) plataforma.}
 \label{fig:pecas}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{fresadora_3d_geogebra_s1-1.png}
+\caption{Modelo cinemático da fresadora no GeoGebra 3D, com a ponta da ferramenta em $(150,150,130)$ mm e o ramo $(\sigma_1,\sigma_2,\sigma_3)=(-1,+1,+1)$.}
+\label{fig:geogebra}
 \end{figure}
 
 Além da representação esquemática, foram gerados por macros Python do FreeCAD modelos CAD estáticos da geometria sintetizada, com $a=300$ mm, $b=350$ mm e as fixações da Tabela~\ref{tab:dim}, mantendo $\sigma_2=+1$ e variando $\sigma_1$ e $\sigma_3$. A variação foi motivada pela inspeção do modelo: no ramo $\sigma_1=+1$, o braço da cadeia 1 passa por dentro da base e pode interferir com a peça. A Figura~\ref{fig:cad-ramos-neg} mostra, em uma pose estática com a ponta da ferramenta em $(150,150,130)$ mm, os ramos $(+1,+1,+1)$, $(-1,+1,+1)$ e $(-1,+1,-1)$; essa pose não substitui a análise de interferências ao longo do movimento. O cruzamento com a base foi observado no CAD e não foi quantificado: a base e a mesa do modelo são esquemáticas, e o critério numérico da Seção~\ref{sec:ew} não as inclui.
