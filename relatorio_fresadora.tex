@@ -778,7 +778,7 @@ As Figuras~\ref{fig:maquina} e~\ref{fig:pecas} são esquemas gerados em Python/M
 \label{fig:pecas}
 \end{figure}
 
-Além da representação esquemática, foram gerados por macros Python do FreeCAD dois modelos CAD estáticos da geometria sintetizada, um para cada ramo de montagem da cadeia 1. Ambos usam $a=300$ mm, $b=350$ mm e as fixações da Tabela~\ref{tab:dim}, mantendo $\sigma_2=+1$ e variando $\sigma_1$ e $\sigma_3$. A Figura~\ref{fig:cad-ramos} compara esses dois ramos em uma pose estática, com a ponta da ferramenta em $(150,150,130)$ mm. Também foi gerado um terceiro modelo com $(\sigma_1,\sigma_2,\sigma_3)=(-1,+1,-1)$ para visualizar os ramos negativos das cadeias 1 e 3; essa pose estática não substitui a análise completa de interferências ao longo do movimento.
+Além da representação esquemática, foram gerados por macros Python do FreeCAD dois modelos CAD estáticos da geometria sintetizada, um para cada ramo de montagem da cadeia 1. Ambos usam $a=300$ mm, $b=350$ mm e as fixações da Tabela~\ref{tab:dim}, mantendo $\sigma_2=+1$ e variando $\sigma_1$ e $\sigma_3$. A Figura~\ref{fig:cad-ramos-neg} compara esses dois ramos em uma pose estática, com a ponta da ferramenta em $(150,150,130)$ mm. Também foi gerado um terceiro modelo com $(\sigma_1,\sigma_2,\sigma_3)=(-1,+1,-1)$ para visualizar os ramos negativos das cadeias 1 e 3; essa pose estática não substitui a análise completa de interferências ao longo do movimento.
 
 \begin{figure}[ht]
 \centering
@@ -795,7 +795,7 @@ Além da representação esquemática, foram gerados por macros Python do FreeCA
   \centering
   \includegraphics[width=0.55\textwidth]{cad_s-1-1}\\
   \small (c) $\sigma_1=-1, \sigma_3=-1$
-  \caption{Modelo CAD estático da fresadora com $(\sigma_1 = +1, \sigma_1 = -1 e \sigma_3 = -1)$, mostrando os ramos negativos das cadeias 1 e 3.}
+  \caption{Modelo CAD estático da fresadora com variações de $\sigma$'s, mostrando os ramos negativos das cadeias 1 e 3.}
   \label{fig:cad-ramos-neg}
 \end{figure}
 
